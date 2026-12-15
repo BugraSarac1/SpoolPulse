@@ -1,0 +1,13 @@
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+SQLAlchemy>=2.0,<2.1
+pydantic>=2.5,<3.0
+paho-mqtt>=2.0,<3.0
+Pillow>=10.0
+python-multipart>=0.0.9
+python-dotenv>=1.0
+certifi>=2023.7  # Bambu Cloud TLS sertifika doğrulaması
+tzdata; sys_platform == "win32"  # Windows: IANA saat dilimi verisi
+# test
+pytest>=8.0
+httpx>=0.27

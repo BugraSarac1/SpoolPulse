@@ -1,0 +1,35 @@
+# Personal data: database, thumbnails, uploads, backups — never commit
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite*
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Runtime
+logs/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Build output
+dist/
+build/
+*.app/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

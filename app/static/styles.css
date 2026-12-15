@@ -1,0 +1,17 @@
+[x-cloak] { display: none !important; }
+html { color-scheme: dark; }
+body { background-image: radial-gradient(1200px 600px at 10% -10%, rgba(0, 174, 66, 0.06), transparent 60%),
+                         radial-gradient(900px 500px at 100% 0%, rgba(139, 92, 246, 0.05), transparent 60%); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2a2e35; border-radius: 8px; border: 2px solid #0a0b0d; }
+::-webkit-scrollbar-track { background: transparent; }
+.spin-slow { animation: spin 6s linear infinite; transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.progress-stripes { background-image: linear-gradient(45deg, rgba(255,255,255,.12) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.12) 75%, transparent 75%, transparent); background-size: 16px 16px; animation: stripes 1s linear infinite; }
+@keyframes stripes { from { background-position: 16px 0; } to { background-position: 0 0; } }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,.15); border-radius: 10px; }
+svg.lucide { display: inline-block; flex-shrink: 0; }

@@ -1,0 +1,21 @@
+# docker compose up -d   ->  http://<server-ip>:8000
+# There is no login screen: only expose it on a network you trust.
+services:
+  spoolpulse:
+    build: .
+    image: spoolpulse:latest
+    container_name: spoolpulse
+    restart: unless-stopped
+    environment:
+      - TZ=UTC                      # your time zone, e.g. Europe/Berlin, America/New_York
+      # Optional: printer settings can also be entered in the web UI
+      # - BAMBU_PRINTER_IP=192.168.1.50
+      # - BAMBU_SERIAL=01P00A000000000
+      # - BAMBU_ACCESS_CODE=12345678
+    volumes:
+      - ./data:/app/data             # database, thumbnails, uploads (keep this folder backed up)
+    ports:
+      - "8000:8000"
+    # Linux only: use the host network so automatic printer discovery (SSDP broadcast) works.
+    # Remove the "ports" section above when you enable this.
+    # network_mode: host

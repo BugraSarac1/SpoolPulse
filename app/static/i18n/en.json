@@ -1,0 +1,895 @@
+{
+  "_comment": "SpoolPulse English UI dictionary. Keys are the Turkish source text (exact, whitespace-normalized); patterns are anchored regexes. Missing entries fall back to Turkish.",
+  "strings": {
+    "Bambu Filament Takip": "Bambu Filament Tracker",
+    "Filament Takip": "Filament Tracker",
+    "Bambu Lab · Lokal": "Bambu Lab · Local",
+    "Türkçe": "Turkish",
+    "Canlı akış bağlı": "Live stream connected",
+    "Canlı akış bağlantısı yok": "Live stream disconnected",
+    "Genel Bakış": "Overview",
+    "Makaralar": "Spools",
+    "Baskı Geçmişi": "Print History",
+    "İstatistikler": "Statistics",
+    "Ayarlar": "Settings",
+    "Simülasyon Modu Aktif": "Simulation Mode Active",
+    "Simülasyon Kontrol Paneli": "Simulation Control Panel",
+    "Sahte yazıcı, gerçek MQTT rapor formatını ve gerçek .3mf parser'ını kullanır.": "The fake printer uses the real MQTT report format and the real .3mf parser.",
+    "Örnek Baskı Başlat (Hızlı 15 sn)": "Start Sample Print (Fast 15 s)",
+    "5 Renkli Örnek Baskı (4 AMS + 1 Harici)": "5-Color Sample Print (4 AMS + 1 External)",
+    "Renk kombinasyonu": "Color combination",
+    "Başlat": "Start",
+    "Elektrik Kesintisi (baskı sürerken)": "Power Outage (while printing)",
+    "Elektrik gelince yazıcı kaldığı yerden devam eder": "When power returns the printer resumes where it stopped",
+    "Devam Et": "Resume",
+    "Elektrik gelince baskı iptal edilir": "When power returns the print is cancelled",
+    "İptal": "Failed",
+    "Kurtarma yok, yazıcı boşta açılır": "No recovery, the printer starts idle",
+    "Kurtarma Yok": "No Recovery",
+    "Baskıyı %40'ta İptal Et (Fail)": "Cancel Print at 40% (Fail)",
+    "AMS Slot Rengini Değiştir": "Change AMS Slot Color",
+    "Rast.": "Rand.",
+    "Harici": "External",
+    "Gerçek yazıcıya geçmek için Ayarlar sekmesini kullanın.": "Use the Settings tab to switch to a real printer.",
+    "1 renk · yalnız Harici": "1 color · External only",
+    "2 renk · 1 AMS + Harici": "2 colors · 1 AMS + External",
+    "2 renk · 2 AMS": "2 colors · 2 AMS",
+    "3 renk · 2 AMS + Harici": "3 colors · 2 AMS + External",
+    "3 renk · 3 AMS": "3 colors · 3 AMS",
+    "4 renk · 3 AMS + Harici": "4 colors · 3 AMS + External",
+    "4 renk · 4 AMS": "4 colors · 4 AMS",
+    "5 renk · 4 AMS + Harici": "5 colors · 4 AMS + External",
+    "atanmamış baskı var": "unassigned prints",
+    "Bu baskılardaki filament henüz bir makaradan düşülmedi. Hangi makaradan düşüleceğini seçin.": "Filament from these prints has not been deducted from any spool yet. Choose which spool to deduct from.",
+    "Makara Ata": "Assign Spool",
+    "Tümünü Gör": "View All",
+    "Toplam Baskı": "Total Prints",
+    "başarılı ·": "successful ·",
+    "iptal": "failed",
+    "Harcanan Filament": "Filament Used",
+    "kg toplam": "kg total",
+    "Baskı Süresi": "Print Time",
+    "sa": "h",
+    "toplam çalışma": "total run time",
+    "Toplam Maliyet": "Total Cost",
+    "elektrik": "electricity",
+    "Kritik Stok": "Low Stock",
+    "aktif makara ·": "active spools ·",
+    "Yazıcı": "Printer",
+    "Çift Nozul": "Dual Nozzle",
+    "Önizleme": "Preview",
+    "Önizleme yok": "No preview",
+    "Durum": "Status",
+    "Aktif baskı yok": "No active print",
+    "İlerleme": "Progress",
+    "Kalan Süre": "Time Left",
+    "Katman": "Layer",
+    "Nozul": "Nozzle",
+    "Sağ Nozul": "Right Nozzle",
+    "Sol Nozul": "Left Nozzle",
+    "Tabla": "Bed",
+    "Kabin": "Chamber",
+    "Boşta": "Idle",
+    "Hazırlanıyor": "Preparing",
+    "Dilimleniyor": "Slicing",
+    "Yazdırılıyor": "Printing",
+    "Duraklatıldı": "Paused",
+    "Tamamlandı": "Completed",
+    "İptal / Başarısız": "Cancelled / Failed",
+    "Bilinmiyor": "Unknown",
+    "elle seçildi": "selected manually",
+    "yazıcıdan tespit edildi": "detected from the printer",
+    "Bambu Cloud'dan": "from Bambu Cloud",
+    "seri numarasından tahmin": "guessed from the serial number",
+    "simülasyon": "simulation",
+    "Slota tıklayarak makara bağlayabilirsiniz": "Click a slot to link a spool",
+    "AMS verisi bekleniyor…": "Waiting for AMS data…",
+    "AMS bağlı değil": "No AMS connected",
+    "Harici makara üzerinden takip ediliyor.": "Tracking via external spool.",
+    "Bu baskıda kullanılıyor": "Used in this print",
+    "Boş": "Empty",
+    "Makara Bağla": "Link Spool",
+    "Harici Makara": "External Spool",
+    "External · AMS dışı": "External · outside AMS",
+    "Makara bağla / değiştir": "Link / change spool",
+    "Yazıcı ekranında seçilen materyal/renk ile envanter otomatik eşleşir; seçilmemişse makarayı elle bağlayın.": "The material/color selected on the printer screen is matched to your inventory automatically; if none is selected, link the spool manually.",
+    "Manuel": "Manual",
+    "Yazıcıda seçilmedi": "Not set on printer",
+    "Değiştir": "Change",
+    "Gramaj eksik": "Weight missing",
+    "Atanmamış": "Unassigned",
+    "Otomatik": "Auto",
+    "Seçim Gerekli": "Choice Needed",
+    "Eşleşme Yok": "No Match",
+    "gramaj ?": "weight ?",
+    "Atanmamış: bu rengin gramajı henüz bir makaradan düşülmedi. Tıklayıp makara seçin.": "Unassigned: this color's weight has not been deducted from a spool yet. Click to choose a spool.",
+    "Yazıcı eşlemesi (ams_mapping)": "Printer mapping (ams_mapping)",
+    "Aktif AMS slotu": "Active AMS slot",
+    "Materyal + en yakın renk": "Material + closest color",
+    "Elle atandı": "Assigned manually",
+    "Son Baskılar": "Recent Prints",
+    "Tümü": "All",
+    "Henüz baskı kaydı yok.": "No prints recorded yet.",
+    "Makara Envanteri": "Spool Inventory",
+    "Yeni Makara Ekle": "Add New Spool",
+    "Marka, renk veya not ara…": "Search brand, color or notes…",
+    "Tüm Materyaller": "All Materials",
+    "Tüm Durumlar": "All Statuses",
+    "Aktif": "Active",
+    "Tükendi": "Empty",
+    "Arşiv": "Archived",
+    "Örnek": "Sample",
+    "Gram düş": "Subtract grams",
+    "Gram ekle": "Add grams",
+    "Düzenle": "Edit",
+    "Tükendi İşaretle": "Mark Empty",
+    "Filtreye uyan makara yok.": "No spools match the filter.",
+    "/kg": "/kg",
+    "Fiyat yok": "No price",
+    "Diğer": "Other",
+    "Siyah": "Black",
+    "Beyaz": "White",
+    "Gri": "Gray",
+    "Gümüş": "Silver",
+    "Kırmızı": "Red",
+    "Turuncu": "Orange",
+    "Sarı": "Yellow",
+    "Altın": "Gold",
+    "Yeşil": "Green",
+    "Koyu Yeşil": "Dark Green",
+    "Mavi": "Blue",
+    "Açık Mavi": "Light Blue",
+    "Lacivert": "Navy",
+    "Mor": "Purple",
+    "Pembe": "Pink",
+    "Kahverengi": "Brown",
+    "Bej": "Beige",
+    "Şeffaf": "Transparent",
+    "Renk": "Color",
+    "Manuel Baskı Ekle": "Add Manual Print",
+    "Yazıcıyla Senkronize Et (FTPS)": "Sync with Printer (FTPS)",
+    "Yükleniyor…": "Uploading…",
+    ".3mf / .gcode.3mf dosyasını buraya sürükleyin": "Drag a .3mf / .gcode.3mf file here",
+    "veya tıklayıp seçin · Dilimlenmiş Bambu Studio dosyalarından gramaj, süre ve önizleme otomatik okunur": "or click to choose · weight, time and preview are read automatically from sliced Bambu Studio files",
+    "Proje adı ara…": "Search project name…",
+    "Filament verisi yok": "No filament data",
+    "Makara ata": "Assign spool",
+    "Tamamlandı Olarak İşaretle": "Mark as Completed",
+    "Sil": "Delete",
+    "Kayıt bulunamadı.": "No records found.",
+    "Devam Ediyor": "In Progress",
+    "Yazıcı (MQTT)": "Printer (MQTT)",
+    "Simülasyon": "Simulation",
+    "Dosya Yükleme": "File Upload",
+    "FTPS Senkron": "FTPS Sync",
+    "Örnek Veri": "Sample Data",
+    "İstatistikler & Analitik": "Statistics & Analytics",
+    "Başarı Oranı": "Success Rate",
+    "baskı": "prints",
+    "Filament Maliyeti": "Filament Cost",
+    "tüm zamanlar": "all time",
+    "Elektrik Maliyeti": "Electricity Cost",
+    "Ortalama / Baskı": "Average / Print",
+    "Aylık Filament Tüketimi (g)": "Monthly Filament Usage (g)",
+    "Materyal Dağılımı": "Material Breakdown",
+    "Baskı Başarı / İptal": "Print Success / Failed",
+    "Aylık Harcama (": "Monthly Spending (",
+    "Harcama": "Spending",
+    "Filament (g)": "Filament (g)",
+    "Yazıcı Bağlantısı (LAN)": "Printer Connection (LAN)",
+    "Yazıcı ekranında: IP adresi ve Access Code → Ayarlar → WLAN / Ağ; seri numarası → Ayarlar → Cihaz.": "On the printer screen: IP address and Access Code → Settings → WLAN / Network; serial number → Settings → Device.",
+    "Yazıcı IP Adresi": "Printer IP Address",
+    "Seri numarasına göre yazıcının güncel IP adresini bulur": "Finds the printer's current IP address from its serial number",
+    "Seri Numarası (SN)": "Serial Number (SN)",
+    "Göster / gizle": "Show / hide",
+    "Aranıyor…": "Searching…",
+    "Yazıcıyı Ağda Bul": "Find Printer on Network",
+    "•••••••• (kayıtlı)": "•••••••• (saved)",
+    "8 haneli kod": "8-character code",
+    "Yazıcı Modeli": "Printer Model",
+    "Otomatik tespit": "Detect automatically",
+    "Şu an:": "Current:",
+    "Model, yazıcıya bağlanınca otomatik tespit edilir. Tanınmazsa buradan seçebilirsiniz.": "The model is detected automatically once connected. If it is not recognized, choose it here.",
+    "Simülasyon Modu": "Simulation Mode",
+    "Kapatınca gerçek yazıcıya MQTT/FTPS ile bağlanılır.": "When off, the app connects to the real printer via MQTT/FTPS.",
+    "Kaydet": "Save",
+    "Test ediliyor…": "Testing…",
+    "Bağlantıyı Test Et": "Test Connection",
+    "Bambu Cloud Hesabı": "Bambu Cloud Account",
+    "Hibrit bağlantı: önce yerel ağ (IP) denenir; ulaşılamazsa Bambu Cloud üzerinden bağlanılır ve ev ağına dönünce sessizce yerel ağa geçilir. Ev ağı dışındayken baskı önizlemesi, gramaj ve AMS eşleşmesi Bambu Cloud'dan alınır.": "Hybrid connection: the local network (IP) is tried first; if unreachable the app connects through Bambu Cloud and silently switches back to the local network when you are home again. Away from home, print preview, weight and AMS mapping come from Bambu Cloud.",
+    "Şifreniz saklanmaz": "Your password is not stored",
+    "; yalnızca oturum token'ı ve kullanıcı kimliği (uid) bu bilgisayardaki veritabanına kaydedilir.": "; only the session token and user ID (uid) are saved in the database on this computer.",
+    "Oturum süresi doldu": "Session expired",
+    "Giriş yapıldı": "Signed in",
+    "Giriş yapılmadı": "Not signed in",
+    "Hesap": "Account",
+    "MQTT kullanıcısı": "MQTT user",
+    "Oturum geçerlilik": "Session valid until",
+    "Oturumun süresi doldu. Çıkış yapıp yeniden giriş yapın.": "The session has expired. Sign out and sign in again.",
+    "Hesabınızdaki yazıcılar": "Printers on your account",
+    "Yenile": "Refresh",
+    "Liste yükleniyor…": "Loading list…",
+    "Hesabınıza bağlı yazıcı bulunamadı.": "No printers are bound to your account.",
+    "Çevrimiçi": "Online",
+    "Çevrimdışı": "Offline",
+    "Seçili": "Selected",
+    "Bu Yazıcıyı Kullan": "Use This Printer",
+    "Senkronize ediliyor…": "Syncing…",
+    "Buluttan Geçmişi Senkronize Et": "Sync History from Cloud",
+    "Çıkış Yap": "Sign Out",
+    "E-posta": "Email",
+    "ornek@eposta.com": "you@example.com",
+    "Şifre": "Password",
+    "Giriş yapılıyor…": "Signing in…",
+    "Giriş Yap": "Sign In",
+    "Doğrulama Kodu": "Verification Code",
+    "Doğrulanıyor…": "Verifying…",
+    "Doğrula": "Verify",
+    "Kodu Yeniden Gönder": "Resend Code",
+    "Vazgeç": "Cancel",
+    "İki adımlı doğrulama: doğrulayıcı uygulamanızdaki 6 haneli kodu girin.": "Two-step verification: enter the 6-digit code from your authenticator app.",
+    "Bambu Lab e-posta adresinize 6 haneli bir doğrulama kodu gönderdi.": "Bambu Lab sent a 6-digit verification code to your email.",
+    "Maliyet & Eşleştirme": "Cost & Matching",
+    "Para Birimi": "Currency",
+    "ISO 4217 kodu: TRY, USD, EUR, GBP…": "ISO 4217 code: USD, EUR, GBP, TRY…",
+    "Elektrik Birim Fiyatı (": "Electricity Price (",
+    "Yazıcı Ortalama Güç (W)": "Average Printer Power (W)",
+    "Renk Toleransı (ΔE2000)": "Color Tolerance (ΔE2000)",
+    "Varsayılan Kritik Eşik (g)": "Default Low-Stock Threshold (g)",
+    "Renk toleransı: AMS rengi ile envanterdeki makara rengi arasındaki algısal fark (CIEDE2000). 0–5 neredeyse aynı, 10–20 benzer tonlar.": "Color tolerance: perceptual difference (CIEDE2000) between the AMS color and the spool color in your inventory. 0–5 almost identical, 10–20 similar shades.",
+    "Veri Yönetimi": "Data Management",
+    "SQLite Yedeği İndir": "Download SQLite Backup",
+    "JSON Dışa Aktar": "Export JSON",
+    "Örnek Verileri Temizle": "Clear Sample Data",
+    "\"Örnek Verileri Temizle\" yalnızca ilk açılışta eklenen örnek makaraları, örnek geçmişi ve simülasyon baskılarını siler.": "\"Clear Sample Data\" only removes the sample spools, sample history and simulation prints added on first launch.",
+    "Kurulum Sihirbazı": "Setup Wizard",
+    "Hoş geldiniz! Bambu Lab yazıcınızın filament kullanımını ve baskı geçmişini takip etmek için nasıl bağlanmak istersiniz?": "Welcome! How would you like to connect to track your Bambu Lab printer's filament usage and print history?",
+    "Yerel Ağ (LAN) Bağlantısı": "Local Network (LAN) Connection",
+    "Yazıcının IP adresi, Seri Numarası ve Access Code ile doğrudan bağlanın. En hızlısı; internet gerekmez.": "Connect directly with the printer's IP address, Serial Number and Access Code. Fastest; no internet needed.",
+    "Bambu Cloud Girişi": "Bambu Cloud Sign-in",
+    "Bambu hesabınızla giriş yapın; yazıcınız otomatik bulunur ve ev ağı dışındayken de takip edilir.": "Sign in with your Bambu account; your printer is found automatically and tracked even when you are away from home.",
+    "Simülasyon Modunda Dene": "Try in Simulation Mode",
+    "Yazıcı olmadan, sanal bir yazıcı ve örnek verilerle uygulamayı keşfedin.": "Explore the app without a printer, using a virtual printer and sample data.",
+    "Daha sonra": "Later",
+    "Geri": "Back",
+    "Kaydet ve Bağlan": "Save and Connect",
+    "Şifreniz saklanmaz; yalnızca oturum token'ı bu bilgisayardaki veritabanına kaydedilir. Not: Yazıcıda": "Your password is not stored; only the session token is saved on this computer. Note: if",
+    "açıksa bulut bağlantısı çalışmaz.": "is enabled on the printer, the cloud connection does not work.",
+    "Makarayı Düzenle": "Edit Spool",
+    "Marka": "Brand",
+    "Elegoo, eSun…": "Elegoo, eSun…",
+    "Materyal": "Material",
+    "Renk Adı": "Color Name",
+    "Hazır Renk Paleti": "Color Palette",
+    "Özel hex renk": "Custom hex color",
+    "Başlangıç Ağırlığı (g)": "Initial Weight (g)",
+    "Kalan Gramaj (g)": "Remaining (g)",
+    "Boş Makara Darası (g)": "Empty Spool Weight (g)",
+    "Kg Fiyatı (": "Price per kg (",
+    "Kritik Stok Eşiği (g)": "Low-Stock Threshold (g)",
+    "İpucu: Makarayı tartıyorsanız kalan gramaj = tartı − dara.": "Tip: if you weigh the spool, remaining = scale reading − empty spool weight.",
+    "Notlar": "Notes",
+    "Başlangıç": "Start",
+    "Bitiş": "End",
+    "Süre": "Duration",
+    "Tahmini Süre": "Estimated Time",
+    "Elektrik": "Electricity",
+    "Toplam": "Total",
+    "Kaynak": "Source",
+    "Dosya": "File",
+    "Proje Adı": "Project Name",
+    "İptal Anındaki İlerleme (%)": "Progress When Cancelled (%)",
+    "Filament Kullanımı & Makara Ataması": "Filament Usage & Spool Assignment",
+    "Satır Ekle": "Add Row",
+    "— Makara seçin (atanmamış) —": "— Choose a spool (unassigned) —",
+    "Atanmamış — gramaj hiçbir makaradan düşülmedi": "Unassigned — weight not deducted from any spool",
+    "Bu baskı için filament verisi yok. \"Satır Ekle\" ile makara ve gramaj girin.": "No filament data for this print. Use \"Add Row\" to enter a spool and weight.",
+    "Kapat": "Close",
+    "Bu baskıdaki gramaj henüz bir makaradan düşülmedi. Her filament için makara seçip kaydedin.": "The weight of this print has not been deducted from a spool yet. Choose a spool for each filament and save.",
+    "Sadece aynı materyali göster": "Show same material only",
+    "Aktif makara yok. Önce envantere makara ekleyin.": "No active spools. Add a spool to your inventory first.",
+    "Bağlantıyı Kaldır": "Unlink",
+    "Yeni Makara": "New Spool",
+    "Baskıyı Sil": "Delete Print",
+    "kaydı silinecek.": "will be deleted.",
+    "Düşülen gramajı makaralara iade et": "Refund the deducted weight to the spools",
+    "Bitiş Tarihi": "End Date",
+    "Süre (dakika)": "Duration (minutes)",
+    "İlerleme (%)": "Progress (%)",
+    "Kullanılan Filament": "Filament Used",
+    "Ekle": "Add",
+    "— Makara seçin —": "— Choose a spool —",
+    "Onayla": "Confirm",
+    "Makara slota bağlandı.": "Spool linked to the slot.",
+    "Slot bağlantısı kaldırıldı.": "Slot link removed.",
+    "Makara güncellendi.": "Spool updated.",
+    "Makara eklendi.": "Spool added.",
+    "Tükendi olarak işaretle": "Mark as empty",
+    "Makara tükendi olarak işaretlendi.": "Spool marked as empty.",
+    "Makarayı sil": "Delete spool",
+    "Makara silindi.": "Spool deleted.",
+    "Makara atandı.": "Spool assigned.",
+    "Baskı kaydı güncellendi.": "Print record updated.",
+    "Baskı %100 tamamlandı olarak işaretlendi, tam gramaj düşüldü.": "Print marked 100% complete; the full weight was deducted.",
+    "Baskı silindi, gramaj makaralara iade edildi.": "Print deleted; the weight was refunded to the spools.",
+    "Baskı silindi.": "Print deleted.",
+    "Manuel baskı eklendi.": "Manual print added.",
+    "Lütfen .3mf / .gcode.3mf dosyası seçin.": "Please choose a .3mf / .gcode.3mf file.",
+    "— makara seçimi gerekli": "— spool selection needed",
+    "Ayarlar kaydedildi, yazıcı bağlantısı yeniden başlatıldı.": "Settings saved; the printer connection was restarted.",
+    "Ayarlar kaydedildi.": "Settings saved.",
+    "Simülasyon modu açık. Gerçek yazıcıyı istediğiniz zaman Ayarlar'dan bağlayabilirsiniz.": "Simulation mode is on. You can connect a real printer from Settings at any time.",
+    "IP, Seri Numarası ve Access Code alanlarının hepsi gerekli.": "IP, Serial Number and Access Code are all required.",
+    "Yazıcı kaydedildi, bağlanılıyor…": "Printer saved, connecting…",
+    "E-posta ve şifre gerekli.": "Email and password are required.",
+    "Doğrulama kodunu girin.": "Enter the verification code.",
+    "Bambu Cloud'dan çıkış": "Sign out of Bambu Cloud",
+    "Kayıtlı oturum token'ı silinecek. Ev ağı dışındayken yazıcı takibi duracak; makaralarınız ve geçmişiniz korunur.": "The saved session token will be deleted. Tracking away from home will stop; your spools and history are kept.",
+    "Örnek verileri temizle": "Clear sample data",
+    "Örnek makaralar, örnek baskı geçmişi ve simülasyonda oluşan baskılar silinecek. Kendi eklediğiniz veriler korunur.": "Sample spools, sample print history and simulation prints will be deleted. Your own data is kept.",
+    "Bağlantı Yok (kesinti)": "Disconnected (outage)",
+    "Bağlı (Bulut)": "Connected (Cloud)",
+    "Bağlı (Yerel)": "Connected (Local)",
+    "Bağlanıyor…": "Connecting…",
+    "Bağlantı Yok": "Disconnected",
+    "Simülasyon modu açık": "Simulation mode is on",
+    "Yazıcı IP / Seri No / Access Code eksik (ya da Bambu Cloud girişi + Seri No)": "Printer IP / Serial / Access Code missing (or Bambu Cloud sign-in + Serial)",
+    "Bağlantı koptu, yeniden bağlanılıyor…": "Connection lost, reconnecting…",
+    "Yazıcıya yerel ağdan bağlanıldı": "Connected to the printer over the local network",
+    "Bambu Cloud üzerinden bağlanıldı (yerel ağ dışında)": "Connected through Bambu Cloud (away from the local network)",
+    "Yazıcıya ulaşılamadı (zaman aşımı). IP adresini kontrol edin.": "Printer unreachable (timeout). Check the IP address.",
+    "Bambu Cloud'a ulaşılamadı (zaman aşımı). Ağ 8883 portunu engelliyor olabilir.": "Bambu Cloud unreachable (timeout). The network may be blocking port 8883.",
+    "Bağlantı reddedildi. Yazıcıda LAN modu açık mı?": "Connection refused. Is LAN mode enabled on the printer?",
+    "Bambu Cloud bağlantıyı reddetti.": "Bambu Cloud refused the connection.",
+    "Protokol sürümü reddedildi.": "Protocol version rejected.",
+    "İstemci kimliği reddedildi.": "Client ID rejected.",
+    "Yazıcı MQTT servisi kullanılamıyor.": "Printer MQTT service unavailable.",
+    "Kullanıcı adı / Access Code hatalı.": "Wrong username / Access Code.",
+    "Yetkisiz: Access Code hatalı ya da LAN modu kapalı.": "Unauthorized: wrong Access Code or LAN mode is off.",
+    "Bambu Cloud oturumu geçersiz; Ayarlar'dan yeniden giriş yapın.": "Bambu Cloud session is invalid; sign in again from Settings.",
+    "Bambu Cloud yetkilendirmesi reddedildi (oturum süresi dolmuş olabilir); yeniden giriş yapın.": "Bambu Cloud authorization rejected (the session may have expired); sign in again.",
+    "Yazıcıya ulaşılamıyor (simüle elektrik kesintisi)": "Printer unreachable (simulated power outage)",
+    "Simülasyon: yazıcı yeniden açıldı": "Simulation: printer restarted",
+    "Yeni baskı algılandı.": "New print detected.",
+    "Yazıcı kesinti sonrası baskıya devam ediyor: kayıt yeniden açıldı, düşülen gramaj iade edildi; bitince her makaradan yeniden düşülecek.": "The printer is resuming after an outage: the record was reopened and the deducted weight refunded; it will be deducted again from each spool when finished.",
+    "Uygulama kapalıyken biten son baskı geçmişe eklendi.": "The last print that finished while the app was closed was added to history.",
+    "Bitişi görülmedi (uygulama kapalıydı); bitiş saati tahmini süreye göre hesaplandı.": "End not observed (the app was closed); end time calculated from the estimated duration.",
+    "Uygulama kapalıyken basıldı; gerçek bitiş saati bilinmiyor, algılandığı an yazıldı.": "Printed while the app was closed; real end time unknown, the detection time was used.",
+    "Kesinti sonrası (ör. elektrik) yazıcı baskıya devam etti; kayıt yeniden açıldı.": "The printer resumed after an outage (e.g. power); the record was reopened.",
+    "Bambu Cloud üzerinden senkronize edildi (ev ağı dışındayken).": "Synced through Bambu Cloud (while away from home).",
+    "Bitiş Bambu Cloud görev kaydından alındı (yazıcıyla canlı bağlantı yoktu).": "End taken from the Bambu Cloud task record (no live connection to the printer).",
+    "Simülasyon: yazıcıda bulunan 1 örnek dosya içe aktarıldı.": "Simulation: 1 sample file found on the printer was imported.",
+    "Simülasyon modunda FTPS kullanılmıyor.": "FTPS is not used in simulation mode.",
+    "Bambu Cloud modunda (ev ağı dışında) FTPS kullanılamaz.": "FTPS is unavailable in Bambu Cloud mode (away from home).",
+    "Simülasyon modunda Bambu Cloud senkronizasyonu yapılmaz.": "Bambu Cloud sync is not available in simulation mode.",
+    "Bambu Cloud hesabına giriş yapılmamış.": "Not signed in to a Bambu Cloud account.",
+    "Bambu Cloud oturumunun süresi dolmuş; yeniden giriş yapın.": "The Bambu Cloud session has expired; sign in again.",
+    "Bambu Cloud oturumunun süresi dolmuş; Ayarlar'dan yeniden giriş yapın.": "The Bambu Cloud session has expired; sign in again from Settings.",
+    "Gerçek moda geçmek için IP, Seri Numarası ve Access Code girilmelidir.": "IP, Serial Number and Access Code are required to switch to real mode.",
+    "Yazıcının SD kartında bu baskının .3mf dosyası yok (bulut / dahili bellekten baskı ya da 'SD karta kaydet' kapalı olabilir)": "This print's .3mf file is not on the printer's SD card (it may be a cloud / internal-storage print, or 'store on SD card' is off)",
+    "Bambu Cloud'da bu baskının görevi bulunamadı (SD karttan başlatılmış olabilir)": "No Bambu Cloud task found for this print (it may have been started from the SD card)",
+    "Baskı tamamlandı": "Print completed",
+    "Baskı iptal edildi / başarısız; orantılı gramaj": "Print cancelled / failed; proportional weight",
+    "Bambu Cloud'a giriş yapıldı.": "Signed in to Bambu Cloud.",
+    "Bambu Cloud hesabından çıkış yapıldı.": "Signed out of Bambu Cloud.",
+    "İki adımlı doğrulama açık: doğrulayıcı uygulamadaki 6 haneli kodu girin.": "Two-step verification is on: enter the 6-digit code from your authenticator app.",
+    "Doğrulama kodu gerekli.": "Verification code required.",
+    "Doğrulama kodu hatalı.": "Wrong verification code.",
+    "Kodun süresi dolmuş; e-postanıza yeni bir kod gönderildi.": "The code expired; a new code was sent to your email.",
+    "2FA kodu gerekli; girişi baştan başlatın.": "2FA code required; start the sign-in again.",
+    "2FA kodu hatalı.": "Wrong 2FA code.",
+    "2FA doğrulaması başlatılamadı (CSRF çerezi alınamadı).": "Could not start 2FA verification (no CSRF cookie).",
+    "Bambu Cloud isteği güvenlik duvarına (Cloudflare) takıldı. Birkaç dakika sonra tekrar deneyin.": "The Bambu Cloud request was blocked by its firewall (Cloudflare). Try again in a few minutes.",
+    "Bambu Cloud yanıt vermedi (zaman aşımı). İnternet bağlantınızı kontrol edin.": "Bambu Cloud did not respond (timeout). Check your internet connection.",
+    "Bambu Cloud oturumu geçersiz.": "Bambu Cloud session is invalid.",
+    "Bekleyen giriş yok ya da süresi doldu; e-posta ve şifreyle yeniden giriş yapın.": "No pending sign-in, or it expired; sign in again with email and password.",
+    "Bekleyen e-posta doğrulaması yok.": "No pending email verification.",
+    "Yeni doğrulama kodu gönderildi.": "A new verification code was sent.",
+    "Önce Bambu Cloud hesabına giriş yapın.": "Sign in to a Bambu Cloud account first.",
+    "Bu yazıcı hesabınızda bulunamadı.": "This printer was not found on your account.",
+    "MQTT: Bağlantı başarılı, yazıcı durumu alındı.": "MQTT: Connected, printer status received.",
+    "MQTT: Yazıcı yanıt vermedi (zaman aşımı).": "MQTT: The printer did not respond (timeout).",
+    "MQTT: Bağlantı başarılı ancak rapor gelmedi. Seri Numarası hatalı olabilir.": "MQTT: Connected but no report arrived. The Serial Number may be wrong.",
+    "MQTT: Bağlantı reddedildi. Yazıcıda 'LAN Only' / LAN modu açık mı?": "MQTT: Connection refused. Is 'LAN Only' / LAN mode enabled on the printer?",
+    "FTPS: Yazıcıya ulaşılamadı (zaman aşımı). IP adresini kontrol edin.": "FTPS: Printer unreachable (timeout). Check the IP address.",
+    "FTPS: Bağlantı reddedildi (port 990). Yazıcıda LAN modu açık mı?": "FTPS: Connection refused (port 990). Is LAN mode enabled on the printer?",
+    "FTPS: Giriş başarısız – Access Code hatalı.": "FTPS: Login failed – wrong Access Code.",
+    "FTPS hatası": "FTPS error",
+    "Yazıcıyı bulmak için önce Seri Numarası girilmeli.": "Enter the Serial Number first to find the printer.",
+    "Yazıcı ağda bulunamadı. Açık ve bu bilgisayarla aynı ağda olduğundan emin olun.": "Printer not found on the network. Make sure it is on and on the same network as this computer.",
+    "Sadece .3mf / .gcode.3mf dosyaları yüklenebilir.": "Only .3mf / .gcode.3mf files can be uploaded.",
+    "Dosya çok büyük (en fazla 200 MB).": "File too large (max 200 MB).",
+    "Dosya geçerli bir 3MF (ZIP) arşivi değil.": "The file is not a valid 3MF (ZIP) archive.",
+    "Metadata/slice_info.config bulunamadı. Dosya dilimlenmiş (sliced) bir Bambu 3MF olmalı.": "Metadata/slice_info.config not found. The file must be a sliced Bambu 3MF.",
+    "slice_info.config içinde plaka (plate) bulunamadı.": "No plate found in slice_info.config.",
+    "Makara bulunamadı": "Spool not found",
+    "Baskı bulunamadı": "Print not found",
+    "Filament satırı bulunamadı": "Filament row not found",
+    "AMS slotu bulunamadı": "AMS slot not found",
+    "Sadece aktif makaralar bağlanabilir": "Only active spools can be linked",
+    "Arşivdeki makaraya atanamaz": "Cannot assign to an archived spool",
+    "Devam eden baskı atanamaz; bitmesini bekleyin.": "A running print cannot be assigned; wait for it to finish.",
+    "Yazıcı bu baskıyı hâlâ basıyor; bitince otomatik kapanacak.": "The printer is still printing this; it will close automatically when finished.",
+    "Simülasyon modu aktif değil.": "Simulation mode is not active.",
+    "AMS'te yüklü filament yok. Önce bir slot rengini değiştirin.": "No filament loaded in the AMS. Change a slot color first.",
+    "Elektrik kesintisi için önce bir baskı başlatın (RUNNING).": "Start a print first (RUNNING) to simulate a power outage.",
+    "Zaten bir kesinti senaryosu sürüyor.": "An outage scenario is already running.",
+    "Zaten devam eden bir simülasyon baskısı / kesinti senaryosu var.": "A simulation print / outage scenario is already running.",
+    "Baskı ya da elektrik kesintisi senaryosu sürüyor.": "A print or power-outage scenario is running.",
+    "En az bir filament (AMS slotu ya da harici makara) seçilmeli.": "Select at least one filament (AMS slot or external spool).",
+    "AMS slot sayısı 0-4 olmalı": "AMS slot count must be 0-4",
+    "Durum active / empty / archived olmalı": "Status must be active / empty / archived",
+    "Durum finished veya failed olmalı": "Status must be finished or failed",
+    "Geçersiz veya okunamayan 3MF dosyası.": "Invalid or unreadable 3MF file.",
+    "Adsız Baskı": "Untitled Print",
+    "Zorunlu:": "Required:",
+    "· plan": "· planned",
+    "filament ·": "filaments ·",
+    "Filament & Baskı Takibi": "Filament & Print Tracking",
+    "SpoolPulse": "SpoolPulse",
+    "Bambu Lab": "Bambu Lab",
+    "English": "English",
+    "SpoolPulse'a hoş geldiniz! Bambu Lab yazıcınızın filament kullanımını ve baskı geçmişini takip etmek için nasıl bağlanmak istersiniz?": "Welcome to SpoolPulse! How would you like to connect to track your Bambu Lab printer's filament usage and print history?",
+    "Dönem": "Period",
+    "Bu Ay": "This Month",
+    "Son 30 Gün": "Last 30 Days",
+    "elektrik ·": "electricity ·",
+    "/kWh)": "/kWh)",
+    "#RRGGBB": "#RRGGBB",
+    "Görünenlerin tümünü seç": "Select all visible",
+    "Tümünü seç": "Select all",
+    "Seç": "Select",
+    "baskı seçildi": "prints selected",
+    "Temizle": "Clear",
+    "Projeye Ekle": "Add to Project",
+    "baskı seçili projeye eklenecek. Bir baskı birden fazla projede olabilir.": "prints will be added to the selected project. A print can belong to several projects.",
+    "Yeni proje oluştur": "Create a new project",
+    "ör. Müşteri Siparişi": "e.g. Customer Order",
+    "Projeler": "Projects",
+    "Baskıları gruplayın; filament, elektrik ve ek maliyetlerle toplam tutarı ve önerilen satış fiyatını görün.": "Group prints and see the total cost and a suggested selling price from filament, electricity and extra costs.",
+    "Yeni Proje": "New Project",
+    "Henüz proje yok.": "No projects yet.",
+    "Baskı Geçmişi'nde baskıları seçip \"Projeye Ekle\" ile ya da \"Yeni Proje\" ile başlayın.": "Select prints in Print History and use \"Add to Project\", or start with \"New Project\".",
+    "Baskı": "Prints",
+    "Filament": "Filament",
+    "Ek Maliyet": "Extra Cost",
+    "Kâr Marjı": "Markup",
+    "Önerilen Satış Fiyatı": "Suggested Selling Price",
+    "Baskıları gizle": "Hide prints",
+    "Baskıları göster": "Show prints",
+    "Projeden çıkar": "Remove from project",
+    "(genel ayar)": "(global setting)",
+    "genel ayar": "global setting",
+    "Projeyi Düzenle": "Edit Project",
+    "ör. Figürler, Müşteri Siparişi, Masa Düzenleyici": "e.g. Figurines, Customer Order, Desk Organizer",
+    "Açıklama": "Description",
+    "İsteğe bağlı not": "Optional note",
+    "Özel renk": "Custom color",
+    "Elektrik (": "Electricity (",
+    "/saat)": "/hour)",
+    "Genel ayar": "Global setting",
+    "Ek Maliyet (": "Extra Cost (",
+    "Kâr Marjı (%)": "Markup (%)",
+    "Toplam maliyet = filament + elektrik + ek maliyet (ambalaj, boya, kargo…). Önerilen satış fiyatı = toplam maliyet × (1 + kâr marjı). Elektrik boş bırakılırsa Ayarlar'daki fiyat ve güçle hesaplanan baskı başı elektrik maliyeti kullanılır.": "Total cost = filament + electricity + extra cost (packaging, paint, shipping…). Suggested selling price = total cost × (1 + markup). If electricity is left empty, each print's electricity cost from the price and power in Settings is used.",
+    "Proje adı girin.": "Enter a project name.",
+    "Proje güncellendi.": "Project updated.",
+    "Proje oluşturuldu.": "Project created.",
+    "Projeyi sil": "Delete project",
+    "Proje silindi.": "Project deleted.",
+    "Baskı projeden çıkarıldı.": "Print removed from the project.",
+    "Proje bulunamadı": "Project not found",
+    "Baskı bu projede değil": "This print is not in the project",
+    "Proje adı boş olamaz.": "Project name cannot be empty.",
+    "Algılanan yazıcı modelinin ortalama gücünü ve referans tarifeyi doldurur": "Fills in the detected printer model's average power and the reference tariff",
+    "Auto-Refill": "Auto-Refill",
+    "Baskı Ekle": "Add Prints",
+    "Baskı adı, dosya veya not ara…": "Search print name, file or note…",
+    "Bu projede": "In this project",
+    "Elektrik boş:": "Electricity empty:",
+    "Eşleşen baskı yok.": "No matching prints.",
+    "Para biriminize göre yaklaşık konut elektrik fiyatı; kendi faturanıza göre değiştirebilirsiniz": "Approximate residential electricity price for your currency; adjust it to match your own bill",
+    "Referans Konut Tarifesi (": "Reference Residential Tariff (",
+    "Saatlik elektrik maliyeti": "Hourly electricity cost",
+    "Slotun materyal ve rengiyle 1000 g'lık yeni makara oluşturur ve bu slota bağlar": "Creates a new 1000 g spool with the slot's material and color and links it to this slot",
+    "Tarife bilinmiyor": "Tariff unknown",
+    "Yazıcı Modelime Göre Öner": "Suggest for My Printer Model",
+    "Yeni Makara (Eşleşmedi)": "New Spool (Unmatched)",
+    "Bilinmeyen model": "Unknown model",
+    "Auto-Refill yedek makara": "Auto-Refill backup spool",
+    "Yeni makara eklendi.": "New spool added.",
+    "Slotta filament yok.": "No filament in the slot.",
+    "Sağ nozul": "Right nozzle",
+    "Sol nozul": "Left nozzle",
+    "İki nozul (Track Switch)": "Both nozzles (Track Switch)",
+    "Bu AMS'in beslediği nozul": "Nozzle this AMS feeds",
+    "Kayıtlı fiyatlar dönüştürülmez; yalnızca birim değişir.": "Saved prices are not converted; only the unit changes.",
+    "Para birimi: tüm fiyatlar (makara kg fiyatı, elektrik, proje maliyeti) bu birimde tutulur. Dil değiştirmek onu değiştirmez.": "Currency: all prices (spool price per kg, electricity, project cost) are stored in this currency. Changing the language does not change it.",
+    "3 harfli ISO para birimi kodu girin (ör. TRY, USD, EUR).": "Enter a 3-letter ISO currency code (e.g. USD, EUR, TRY)."
+  },
+  "patterns": [
+    [
+      "(\\d+) sa (\\d+) dk",
+      "$1 h $2 min"
+    ],
+    [
+      "(\\d+) sa",
+      "$1 h"
+    ],
+    [
+      "(\\d+) dk",
+      "$1 min"
+    ],
+    [
+      "İptal \\(%(\\d+)\\)",
+      "Failed ($1%)"
+    ],
+    [
+      "%(\\d+(?:[.,]\\d+)?)",
+      "$1%"
+    ],
+    [
+      "Hata \\((\\d+)\\)",
+      "Error ($1)"
+    ],
+    [
+      "(\\d+) filament · Toplam (.+?) · şu ana kadar ≈ (.+)",
+      "$1 filaments · Total $2 · so far ≈ $3"
+    ],
+    [
+      "Toplam (.+?) · şu ana kadar ≈ (.+)",
+      "Total $1 · so far ≈ $2"
+    ],
+    [
+      "Eşik: (.+)",
+      "Threshold: $1"
+    ],
+    [
+      "Zorunlu: (.+)",
+      "Required: $1"
+    ],
+    [
+      "(\\d+) filament atanmamış; diğerlerinin gramajı kendi makaralarından düşüldü\\. Önerilen makaraya tek tıkla atayabilirsiniz\\.",
+      "$1 filaments unassigned; the others were deducted from their own spools. Assign the suggested spool with one click."
+    ],
+    [
+      "(.+?) düşüldü ← (.+)",
+      "$1 deducted ← $2"
+    ],
+    [
+      "Bitince düşülecek ← (.+)",
+      "Deducted when finished ← $1"
+    ],
+    [
+      "(.*) · plan (.+)",
+      "$1 · planned $2"
+    ],
+    [
+      "Harici Makara · (.+)",
+      "External Spool · $1"
+    ],
+    [
+      "Harici (\\d)",
+      "External $1"
+    ],
+    [
+      "İade edilecek: (.+)",
+      "To be refunded: $1"
+    ],
+    [
+      "(.+) makarası tükendi olarak işaretlenecek ve kalan gramaj 0 yapılacak\\.",
+      "Spool $1 will be marked empty and its remaining weight set to 0."
+    ],
+    [
+      "(.+) kalıcı olarak silinecek\\. Baskı geçmişindeki kayıtlar korunur\\.",
+      "$1 will be deleted permanently. Print history records are kept."
+    ],
+    [
+      "(.+?) '(.+)' makarasından düşüldü\\.",
+      "$1 deducted from spool '$2'."
+    ],
+    [
+      "'(.+)' içe aktarıldı \\((.+)\\) — makara seçimi gerekli\\.",
+      "'$1' imported ($2) — spool selection needed."
+    ],
+    [
+      "'(.+)' içe aktarıldı \\((.+)\\)\\.",
+      "'$1' imported ($2)."
+    ],
+    [
+      "(.+):(\\d+) bağlanılıyor…",
+      "Connecting to $1:$2…"
+    ],
+    [
+      "(.+) adresine bağlanılıyor…",
+      "Connecting to $1…"
+    ],
+    [
+      "Bambu Cloud bağlanılıyor…",
+      "Connecting to Bambu Cloud…"
+    ],
+    [
+      "(\\d+) sn sonra yeniden denenecek",
+      "Retrying in $1 s"
+    ],
+    [
+      "(.+?): '(.+)' makarası otomatik bağlandı\\.",
+      "$1: spool '$2' linked automatically."
+    ],
+    [
+      "(.+?): Birden fazla uygun makara var, seçim gerekli\\.",
+      "$1: several spools match, please choose one."
+    ],
+    [
+      "(.+?): Envanterde eşleşen makara bulunamadı\\.",
+      "$1: no matching spool in the inventory."
+    ],
+    [
+      "AMS (.+)",
+      "AMS $1"
+    ],
+    [
+      "(.+?): (.+?) g, (\\d+) makaradan ayrı ayrı düşüldü\\. (\\d+) renk atanmamış — baskı detayından tek tıkla atayın\\.",
+      "$1: $2 g deducted separately from $3 spools. $4 colors unassigned — assign them with one click in the print details."
+    ],
+    [
+      "(.+?): (.+?) g, (\\d+) makaradan ayrı ayrı düşüldü\\.",
+      "$1: $2 g deducted separately from $3 spools."
+    ],
+    [
+      "(.+?); gramaj verisi yok, baskı detayından girin\\.",
+      "$1; no weight data, enter it in the print details."
+    ],
+    [
+      "Bambu Cloud: (\\d+) yeni baskı eklendi(.*), (\\d+) görev zaten kayıtlı\\.",
+      "Bambu Cloud: $1 new prints added$2, $3 tasks already recorded."
+    ],
+    [
+      ", (\\d+) kaydın eksikleri tamamlandı(.*)",
+      ", $1 records completed$2"
+    ],
+    [
+      ", (\\d+) süren kayıt kapatıldı",
+      ", $1 running records closed"
+    ],
+    [
+      "Bambu Cloud: (\\d+) baskı geçmişe eklendi / tamamlandı, gramaj makaralardan düşüldü\\.",
+      "Bambu Cloud: $1 prints added / completed; weight deducted from the spools."
+    ],
+    [
+      "(\\d+) yeni baskı içe aktarıldı, (\\d+) dosya zaten kayıtlı\\.(.*)",
+      "$1 new prints imported, $2 files already recorded.$3"
+    ],
+    [
+      "Hatalar: (.+)",
+      "Errors: $1"
+    ],
+    [
+      "Uygulama kapalıyken yapılan (\\d+) baskı geçmişe eklendi\\.",
+      "$1 prints made while the app was closed were added to history."
+    ],
+    [
+      "(\\d+) örnek makara ve (\\d+) örnek/simülasyon baskısı silindi\\.",
+      "$1 sample spools and $2 sample/simulation prints deleted."
+    ],
+    [
+      "Yazıcı seçildi: (.+)",
+      "Printer selected: $1"
+    ],
+    [
+      "Yazıcı modeli tespit edildi: (.+)",
+      "Printer model detected: $1"
+    ],
+    [
+      "Yazıcının yeni IP adresi otomatik bulundu: (.+)",
+      "The printer's new IP address was found automatically: $1"
+    ],
+    [
+      "Yazıcı bulundu: (.+?) – kaydedildi\\.",
+      "Printer found: $1 – saved."
+    ],
+    [
+      "Yazıcı bulundu: (.+?) – kayıtlı adres zaten güncel\\.",
+      "Printer found: $1 – the saved address is already current."
+    ],
+    [
+      "Yazıcı bulundu: (.+?) – kullanmak için ayarları kaydedin\\.",
+      "Printer found: $1 – save the settings to use it."
+    ],
+    [
+      "Yazıcı bulundu: (.+)",
+      "Printer found: $1"
+    ],
+    [
+      "Yazıcı ağ taramasıyla bulundu: (.+?) – kaydedildi\\.",
+      "Printer found by network scan: $1 – saved."
+    ],
+    [
+      "Yazıcı ağ taramasıyla bulundu: (.+)",
+      "Printer found by network scan: $1"
+    ],
+    [
+      "MQTT: (.+) adresine ulaşılamadı \\(zaman aşımı\\)\\. IP doğru mu, aynı ağda mısınız\\?",
+      "MQTT: $1 unreachable (timeout). Is the IP correct and are you on the same network?"
+    ],
+    [
+      "FTPS: Bağlantı başarılı, kök dizinde (\\d+) öğe listelendi\\.",
+      "FTPS: Connected, $1 items listed in the root folder."
+    ],
+    [
+      "Baskı dosyası alınamadı: (.+?)\\. Baskı bitince 'Atanmamış' olarak işaretlenecek\\.",
+      "Could not get the print file: $1. It will be marked 'Unassigned' when finished."
+    ],
+    [
+      "Simülasyon baskısı başladı: (.+)",
+      "Simulation print started: $1"
+    ],
+    [
+      "(\\d+) renkli simülasyon baskısı başladı: (.+)",
+      "$1-color simulation print started: $2"
+    ],
+    [
+      "Yeni baskı başlatıldı, %(\\d+) seviyesinde iptal edilecek\\.",
+      "New print started; it will be cancelled at $1%."
+    ],
+    [
+      "Baskı %(\\d+) seviyesinde iptal edilecek\\.",
+      "The print will be cancelled at $1%."
+    ],
+    [
+      "Giriş başarısız: (.+)",
+      "Sign-in failed: $1"
+    ],
+    [
+      "Kod doğrulanamadı: (.+)",
+      "Code verification failed: $1"
+    ],
+    [
+      "2FA doğrulanamadı: (.+)",
+      "2FA verification failed: $1"
+    ],
+    [
+      "Doğrulama kodu gönderilemedi: (.+)",
+      "Could not send the verification code: $1"
+    ],
+    [
+      "Kullanıcı kimliği alınamadı: (.+)",
+      "Could not get the user ID: $1"
+    ],
+    [
+      "Baskı görevleri alınamadı: (.+)",
+      "Could not get print tasks: $1"
+    ],
+    [
+      "Yazıcı listesi alınamadı: (.+)",
+      "Could not get the printer list: $1"
+    ],
+    [
+      "Bambu Cloud'a ulaşılamadı: (.+)",
+      "Bambu Cloud unreachable: $1"
+    ],
+    [
+      "Bambu Cloud ağ hatası: (.+)",
+      "Bambu Cloud network error: $1"
+    ],
+    [
+      "MQTT: Ağ hatası: (.+)",
+      "MQTT: Network error: $1"
+    ],
+    [
+      "MQTT: TLS el sıkışma hatası: (.+)",
+      "MQTT: TLS handshake error: $1"
+    ],
+    [
+      "FTPS: Ağ hatası: (.+)",
+      "FTPS: Network error: $1"
+    ],
+    [
+      "FTPS: Sunucu hatası: (.+)",
+      "FTPS: Server error: $1"
+    ],
+    [
+      "FTPS: TLS hatası: (.+)",
+      "FTPS: TLS error: $1"
+    ],
+    [
+      "Ağ hatası: (.+)",
+      "Network error: $1"
+    ],
+    [
+      "TLS hatası: (.+)",
+      "TLS error: $1"
+    ],
+    [
+      "Beklenmeyen hata: (.+)",
+      "Unexpected error: $1"
+    ],
+    [
+      "Bağlantı reddedildi \\(kod (\\d+)\\)\\.",
+      "Connection refused (code $1)."
+    ],
+    [
+      "Materyal şunlardan biri olmalı: (.+)",
+      "Material must be one of: $1"
+    ],
+    [
+      "Makara #(\\d+) bulunamadı",
+      "Spool #$1 not found"
+    ],
+    [
+      "slice_info\\.config XML hatası: (.+)",
+      "slice_info.config XML error: $1"
+    ],
+    [
+      "(\\d+) baskı '(.+)' projesine eklendi\\.",
+      "$1 prints added to project '$2'."
+    ],
+    [
+      "'(.+)' projesi silinecek\\. Baskılar ve gramaj kayıtları silinmez\\.",
+      "Project '$1' will be deleted. Prints and their weight records are kept."
+    ],
+    [
+      "\\((.+)/sa\\)",
+      "($1/h)"
+    ],
+    [
+      "\\(%(-?[\\d.,]+)\\)",
+      "($1%)"
+    ],
+    [
+      "Baskı bulunamadı: (.+)",
+      "Print not found: $1"
+    ],
+    [
+      "~(.+) / saat",
+      "~$1 / h"
+    ],
+    [
+      "Genel ayar \\((.+)/saat\\)",
+      "Global setting ($1/h)"
+    ],
+    [
+      "(.+): (\\d+) W önerildi \\((.+)\\)\\. Kaydetmeyi unutmayın\\.",
+      "$1: $2 W suggested ($3). Don't forget to save."
+    ],
+    [
+      "([A-Z]{3}) için referans tarife yok; kWh fiyatını kendiniz girin\\.",
+      "No reference tariff for $1; enter the kWh price yourself."
+    ],
+    [
+      "(.+) bitti, yedek makaraya geçildi \\(%([\\d.,]+)\\)",
+      "$1 ran out, switched to the backup spool ($2%)"
+    ],
+    [
+      "(.+) bitti, yedek makaraya geçildi",
+      "$1 ran out, switched to the backup spool"
+    ],
+    [
+      "(.+) → (.+) \\(%([\\d.,]+)\\)",
+      "$1 → $2 ($3%)"
+    ],
+    [
+      "Yeni makara eklendi ve (.+) slotuna bağlandı: (.+)",
+      "New spool added and linked to slot $1: $2"
+    ],
+    [
+      "Auto-Refill: (.+) bitti, (.+) slotundaki yedek makaraya geçildi\\.",
+      "Auto-Refill: $1 ran out, switched to the backup spool in slot $2."
+    ],
+    [
+      "(.+?): Yeni makara takıldı \\(envanterdeki aynı renk makara başka slotta ya da bitmiş\\)\\. Slot kartından '\\+ Yeni Makara Ekle' ile ekleyin\\.",
+      "$1: a new spool was loaded (the matching spool in the inventory is in another slot or used up). Add it with '+ Add New Spool' on the slot card."
+    ],
+    [
+      "(.+) slotundan eklendi \\((.+)\\)",
+      "Added from slot $1 ($2)"
+    ],
+    [
+      "(\\d+) baskı seçildi",
+      "$1 prints selected"
+    ],
+    [
+      "· (Sağ nozul|Sol nozul)",
+      "· $1"
+    ]
+  ]
+}

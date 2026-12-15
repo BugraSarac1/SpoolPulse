@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.bambu-tracker.server</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>@PROJECT@/.venv/bin/uvicorn</string>
+        <string>--factory</string>
+        <string>app.main:create_app</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>8000</string>
+        <string>--no-access-log</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>@PROJECT@</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>@PROJECT@/.venv/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+        <key>LANG</key>
+        <string>tr_TR.UTF-8</string>
+    </dict>
+
+    <!-- Oturum açılınca başlat, çökerse / kapanırsa yeniden başlat -->
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+
+    <key>StandardOutPath</key>
+    <string>@PROJECT@/logs/server.log</string>
+    <key>StandardErrorPath</key>
+    <string>@PROJECT@/logs/server.err.log</string>
+</dict>
+</plist>

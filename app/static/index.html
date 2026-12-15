@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpoolPulse</title>
+  <script src="/static/i18n.js"></script>
+  <meta name="description" content="Unofficial open-source filament &amp; print tracker for Bambu Lab printers" />
+  <meta name="application-name" content="SpoolPulse" />
+  <meta name="apple-mobile-web-app-title" content="SpoolPulse" />
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/brand/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+          colors: {
+            bambu: { DEFAULT: "#00AE42", 400: "#22c55e", 600: "#00953a" },
+            ink: { 950: "#0a0b0d", 900: "#0f1114", 850: "#14161a", 800: "#1a1d22", 700: "#252930", 600: "#30353d" },
+          },
+        },
+      },
+    };
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .card { @apply bg-ink-900 border border-white/[0.06] rounded-2xl; }
+      .tab-btn { @apply px-3.5 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition; }
+      .tab-active { @apply text-white bg-white/10; }
+      .pill { @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ring-1; }
+      .job-check { @apply w-4 h-4 rounded border-white/20 bg-ink-800 accent-sky-500 cursor-pointer; }
+      .badge { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ring-1 whitespace-nowrap; }
+      .chip { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] text-zinc-300 bg-white/5 ring-1 ring-white/10; }
+      .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed; }
+      .btn-primary { @apply btn bg-bambu text-white hover:bg-bambu-600 shadow-lg shadow-bambu/20; }
+      .btn-secondary { @apply btn bg-white/[0.06] text-zinc-100 hover:bg-white/10 ring-1 ring-white/10; }
+      .btn-ghost { @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-zinc-400 hover:text-white hover:bg-white/5 transition disabled:opacity-40 disabled:cursor-not-allowed; }
+      .btn-sim { @apply w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-zinc-100 bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/10 transition disabled:opacity-40 disabled:cursor-not-allowed; }
+      .icon-btn { @apply inline-grid place-items-center w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition shrink-0; }
+      .input { @apply w-full bg-ink-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-bambu/50 focus:border-bambu/50 transition disabled:opacity-60; }
+      .field { @apply flex flex-col gap-1.5; }
+      .field > span { @apply text-xs text-zinc-400; }
+      .stat-card { @apply card p-4 lg:p-5 relative overflow-hidden; }
+      .stat-icon { @apply w-9 h-9 rounded-xl grid place-items-center mb-3; }
+      .stat-label { @apply text-xs uppercase tracking-wider text-zinc-500 font-medium; }
+      .stat-value { @apply text-2xl font-semibold text-white mt-1 tabular-nums tracking-tight; }
+      .stat-sub { @apply text-xs text-zinc-500 mt-1; }
+      .mini-stat { @apply flex items-center gap-3 p-3 rounded-xl bg-ink-800/70 border border-white/5; }
+      .mini-label { @apply text-[11px] text-zinc-500; }
+      .mini-value { @apply text-sm font-semibold text-white tabular-nums; }
+      .slot-card { @apply flex flex-col items-center p-3 rounded-2xl bg-ink-800/70 border border-white/5 hover:border-white/10 transition; }
+      .modal-backdrop { @apply fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto; }
+      .modal { @apply w-full bg-ink-900 border border-white/10 rounded-2xl shadow-2xl shadow-black/60; }
+      .modal-head { @apply flex items-center justify-between gap-3 px-5 py-4 border-b border-white/5; }
+      .modal-head h3 { @apply font-semibold text-white; }
+      .modal-body { @apply px-5 py-4; }
+      .modal-foot { @apply flex items-center gap-2 px-5 py-4 border-t border-white/5; }
+      .info { @apply flex flex-col p-2.5 rounded-xl bg-ink-800/60; }
+      .info > span { @apply text-[11px] text-zinc-500; }
+      .info > b { @apply text-sm text-white font-medium; }
+      .chart-title { @apply text-sm font-semibold text-white mb-3; }
+      .toggle { @apply relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors; }
+      .toggle-dot { @apply inline-block h-5 w-5 mt-0.5 ml-0.5 rounded-full bg-white shadow transition-transform; }
+      .toast { @apply flex items-start gap-2.5 px-4 py-3 rounded-xl bg-ink-850/95 backdrop-blur border shadow-xl shadow-black/40; }
+    }
+  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script defer src="/static/app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body class="bg-ink-950 text-zinc-200 font-sans antialiased min-h-screen" x-data="bambuApp()" x-cloak>
+
+  <!-- ============================================================ ÜST BAR -->
+  <header class="sticky top-0 z-30 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
+    <div class="max-w-[1400px] mx-auto px-4 lg:px-6 h-16 flex items-center gap-4">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <img src="/static/brand/logo.png" alt="SpoolPulse" width="36" height="36" class="w-9 h-9 shrink-0 drop-shadow-[0_4px_12px_rgba(14,116,224,0.35)]" />
+        <div class="leading-tight hidden sm:block">
+          <div class="font-semibold text-white tracking-tight" data-no-i18n>SpoolPulse</div>
+          <div class="text-[11px] text-zinc-500" x-text="(printer.model && printer.model.display_name) ? printer.model.display_name : 'Filament & Baskı Takibi'"></div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1 ml-4">
+        <template x-for="t in tabs" :key="t.id">
+          <button @click="tab = t.id" class="tab-btn" :class="tab === t.id ? 'tab-active' : ''">
+            <span x-text="t.label"></span>
+          </button>
+        </template>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Dil seçici (TR / EN) -->
+        <div class="flex items-center rounded-lg ring-1 ring-white/10 overflow-hidden text-[11px] font-semibold" data-no-i18n>
+          <button type="button" class="px-2 py-1 transition" :class="lang === 'tr' ? 'bg-white/15 text-white' : 'text-zinc-500 hover:text-white'" @click="setLang('tr')" title="Türkçe">TR</button>
+          <button type="button" class="px-2 py-1 transition" :class="lang === 'en' ? 'bg-white/15 text-white' : 'text-zinc-500 hover:text-white'" @click="setLang('en')" title="English">EN</button>
+        </div>
+        <!-- Bağlantı rozeti (gerçek mod) -->
+        <div class="pill" x-show="printer.mode !== 'simulation'" :class="connectionInfo().cls" :title="printer.connection_detail">
+          <span class="w-2 h-2 rounded-full" :class="connectionInfo().dot"></span>
+          <span x-text="connectionInfo().text"></span>
+        </div>
+
+        <!-- Simülasyon kontrol paneli -->
+        <template x-if="printer.mode === 'simulation'">
+          <div class="relative" @click.outside="simOpen = false">
+            <button @click="simOpen = !simOpen" class="pill bg-violet-500/15 text-violet-200 ring-violet-400/40 hover:bg-violet-500/25 transition">
+              <span class="relative flex w-2 h-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span><span class="relative inline-flex rounded-full w-2 h-2 bg-violet-400"></span></span>
+              <span class="hidden sm:inline">Simülasyon Modu Aktif</span>
+              <span class="sm:hidden">Sim</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div x-show="simOpen" x-transition.origin.top.right class="absolute right-0 mt-2 w-[23rem] max-w-[calc(100vw-2rem)] card p-4 shadow-2xl shadow-black/60 z-40">
+              <div class="flex items-center gap-2 mb-1">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-violet-300"></i>
+                <div class="font-semibold text-white text-sm">Simülasyon Kontrol Paneli</div>
+              </div>
+              <p class="text-xs text-zinc-500 mb-3">Sahte yazıcı, gerçek MQTT rapor formatını ve gerçek .3mf parser'ını kullanır.</p>
+              <div class="space-y-2">
+                <button @click="simAction('start')" :disabled="simBusy || printer.simulation_printing" class="btn-sim">
+                  <i data-lucide="play" class="w-4 h-4 text-emerald-400"></i> Örnek Baskı Başlat (Hızlı 15 sn)
+                </button>
+                <button @click="simAction('multicolor')" :disabled="simBusy || printer.simulation_printing" class="btn-sim">
+                  <span class="flex -space-x-1 shrink-0">
+                    <template x-for="c in ['#161616', '#F5F5F5', '#FF6A13', '#3a3a3a', '#1E5AC8']" :key="c"><span class="w-3 h-3 rounded-full ring-1 ring-ink-900" :style="`background:${c}`"></span></template>
+                  </span>
+                  5 Renkli Örnek Baskı (4 AMS + 1 Harici)
+                </button>
+                <div class="flex gap-2">
+                  <select x-model="simCombo" class="input !py-1.5 text-xs flex-1" title="Renk kombinasyonu">
+                    <template x-for="c in simCombos" :key="c[0]"><option :value="c[0]" x-text="c[1]" :selected="c[0] === simCombo"></option></template>
+                  </select>
+                  <button @click="simAction('combo')" :disabled="simBusy || printer.simulation_printing" class="btn-sim !w-auto !py-1.5 text-xs shrink-0">
+                    <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i> Başlat
+                  </button>
+                </div>
+                <div class="rounded-xl ring-1 ring-white/10 bg-white/[0.02] p-2.5">
+                  <div class="flex items-center gap-1.5 text-xs text-zinc-300 mb-2"><i data-lucide="zap-off" class="w-3.5 h-3.5 text-yellow-300"></i> Elektrik Kesintisi (baskı sürerken)</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button @click="simAction('power-resume')" :disabled="simBusy || printer.gcode_state !== 'RUNNING'" class="btn-sim !px-2 !py-1.5 !text-xs justify-center" title="Elektrik gelince yazıcı kaldığı yerden devam eder">Devam Et</button>
+                    <button @click="simAction('power-cancel')" :disabled="simBusy || printer.gcode_state !== 'RUNNING'" class="btn-sim !px-2 !py-1.5 !text-xs justify-center" title="Elektrik gelince baskı iptal edilir">İptal</button>
+                    <button @click="simAction('power-idle')" :disabled="simBusy || printer.gcode_state !== 'RUNNING'" class="btn-sim !px-2 !py-1.5 !text-xs justify-center" title="Kurtarma yok, yazıcı boşta açılır">Kurtarma Yok</button>
+                  </div>
+                </div>
+                <button @click="simAction('fail')" :disabled="simBusy" class="btn-sim">
+                  <i data-lucide="octagon-x" class="w-4 h-4 text-red-400"></i> Baskıyı %40'ta İptal Et (Fail)
+                </button>
+                <div class="flex gap-2">
+                  <button @click="simAction('ams')" :disabled="simBusy" class="btn-sim flex-1">
+                    <i data-lucide="palette" class="w-4 h-4 text-amber-300"></i> AMS Slot Rengini Değiştir
+                  </button>
+                  <select x-model="simSlot" class="input !w-20 !py-1.5 text-xs" title="Slot">
+                    <option value="">Rast.</option>
+                    <option value="0">A1</option><option value="1">A2</option><option value="2">A3</option><option value="3">A4</option>
+                    <option value="4">Harici</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mt-3 text-[11px] text-zinc-500 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i> Gerçek yazıcıya geçmek için Ayarlar sekmesini kullanın.
+              </div>
+            </div>
+          </div>
+        </template>
+        <div class="w-2 h-2 rounded-full" :class="sseConnected ? 'bg-emerald-500' : 'bg-zinc-600'" :title="sseConnected ? 'Canlı akış bağlı' : 'Canlı akış bağlantısı yok'"></div>
+      </div>
+    </div>
+    <!-- Mobil sekmeler -->
+    <nav class="md:hidden flex gap-1 overflow-x-auto px-3 pb-2 no-scrollbar">
+      <template x-for="t in tabs" :key="t.id">
+        <button @click="tab = t.id" class="tab-btn whitespace-nowrap" :class="tab === t.id ? 'tab-active' : ''" x-text="t.label"></button>
+      </template>
+    </nav>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto px-4 lg:px-6 py-6 space-y-6">
+
+    <!-- Atanmamış baskılar uyarı bandı -->
+    <template x-if="(printer.unassigned_count || 0) > 0">
+      <div class="rounded-2xl border border-amber-400/30 bg-gradient-to-r from-amber-500/15 to-amber-500/5 px-4 py-3 flex flex-wrap items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/20 grid place-items-center shrink-0"><i data-lucide="triangle-alert" class="w-5 h-5 text-amber-300"></i></div>
+        <div class="flex-1 min-w-[200px]">
+          <div class="font-semibold text-amber-200"><span x-text="printer.unassigned_count"></span> atanmamış baskı var</div>
+          <div class="text-xs text-amber-200/70">Bu baskılardaki filament henüz bir makaradan düşülmedi. Hangi makaradan düşüleceğini seçin.</div>
+        </div>
+        <button @click="openFirstUnassigned()" class="btn bg-amber-400 text-black hover:bg-amber-300">Makara Ata</button>
+        <button @click="tab='history'; jobFilter.status='unassigned'" class="btn-ghost text-amber-200">Tümünü Gör</button>
+      </div>
+    </template>
+
+    <!-- ============================================================ GENEL BAKIŞ -->
+    <section x-show="tab === 'dashboard'" class="space-y-6">
+      <!-- Özet kartları -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 lg:gap-4">
+        <div class="stat-card">
+          <div class="stat-icon bg-sky-500/15 text-sky-300"><span class="inline-flex" x-html="printerIcon('w-5 h-5')" :title="printer.model && printer.model.display_name"></span></div>
+          <div class="stat-label">Toplam Baskı</div>
+          <div class="stat-value" x-text="fmtNum(summary.total_prints, 0)"></div>
+          <div class="stat-sub"><span x-text="summary.finished_prints || 0"></span> başarılı · <span x-text="summary.failed_prints || 0"></span> iptal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-emerald-500/15 text-emerald-300"><i data-lucide="weight" class="w-5 h-5"></i></div>
+          <div class="stat-label">Harcanan Filament</div>
+          <div class="stat-value" x-text="fmtG(summary.total_filament_g)"></div>
+          <div class="stat-sub"><span x-text="fmtNum(summary.total_filament_kg, 2)"></span> kg toplam</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-violet-500/15 text-violet-300"><i data-lucide="clock" class="w-5 h-5"></i></div>
+          <div class="stat-label">Baskı Süresi</div>
+          <div class="stat-value"><span x-text="fmtNum(summary.total_hours, 1)"></span> <span class="text-base text-zinc-500 font-medium">sa</span></div>
+          <div class="stat-sub">toplam çalışma</div>
+        </div>
+        <div class="stat-card">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="stat-icon !mb-0 bg-amber-500/15 text-amber-300 shrink-0"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            <div class="flex flex-wrap justify-end gap-0.5 p-0.5 rounded-lg bg-ink-800/80 ring-1 ring-white/5" role="group" aria-label="Dönem">
+              <template x-for="p in ['month', '30d', 'all']" :key="p">
+                <button type="button" class="px-1.5 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition" :class="costPeriod === p ? 'bg-ink-600 text-white' : 'text-zinc-500 hover:text-white'" @click="setCostPeriod(p)" x-text="costPeriodLabel(p)"></button>
+              </template>
+            </div>
+          </div>
+          <div class="stat-label">Toplam Maliyet</div>
+          <div class="stat-value" x-text="fmtTL(costStats.total_cost)"></div>
+          <div class="stat-sub">⚡ <span x-text="fmtTL(costStats.electricity_cost)"></span> elektrik · <span x-text="costStats.prints || 0"></span> baskı</div>
+        </div>
+        <div class="stat-card col-span-2 lg:col-span-1" :class="summary.critical_spools ? 'ring-1 ring-red-500/40' : ''">
+          <div class="stat-icon" :class="summary.critical_spools ? 'bg-red-500/15 text-red-300' : 'bg-zinc-500/15 text-zinc-300'"><i data-lucide="package-x" class="w-5 h-5"></i></div>
+          <div class="stat-label">Kritik Stok</div>
+          <div class="stat-value" :class="summary.critical_spools ? 'text-red-300' : ''" x-text="summary.critical_spools || 0"></div>
+          <div class="stat-sub"><span x-text="summary.active_spools || 0"></span> aktif makara · <span x-text="fmtG(summary.stock_g)"></span></div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-6">
+        <!-- Canlı yazıcı kartı -->
+        <div class="card p-5 lg:col-span-2 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex text-zinc-400 shrink-0" x-html="printerIcon('w-5 h-5')"></span>
+              <h2 class="font-semibold text-white truncate" x-text="printerTitle()" :title="printer.model && printer.model.source ? modelSourceText(printer.model.source) : ''"></h2>
+              <template x-if="printer.model && printer.model.dual_nozzle">
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30 shrink-0">Çift Nozul</span>
+              </template>
+            </div>
+            <div class="pill shrink-0" :class="connectionInfo().cls">
+              <span class="w-2 h-2 rounded-full" :class="connectionInfo().dot"></span><span x-text="connectionInfo().text"></span>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-ink-800 border border-white/5 overflow-hidden shrink-0 grid place-items-center relative">
+              <template x-if="printer.active_job && printer.active_job.thumbnail_url">
+                <img :src="printer.active_job.thumbnail_url" class="w-full h-full object-cover" alt="Önizleme" />
+              </template>
+              <template x-if="!(printer.active_job && printer.active_job.thumbnail_url)">
+                <div class="text-zinc-600 flex flex-col items-center gap-1"><i data-lucide="box" class="w-10 h-10"></i><span class="text-[11px]">Önizleme yok</span></div>
+              </template>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs uppercase tracking-wider text-zinc-500">Durum</div>
+              <div class="text-lg font-semibold" :class="{
+                  'text-sky-300': printer.gcode_state === 'RUNNING' || printer.gcode_state === 'PREPARE',
+                  'text-emerald-300': printer.gcode_state === 'FINISH',
+                  'text-red-300': printer.gcode_state === 'FAILED',
+                  'text-amber-300': printer.gcode_state === 'PAUSE',
+                  'text-zinc-300': !['RUNNING','PREPARE','FINISH','FAILED','PAUSE'].includes(printer.gcode_state)}"
+                x-text="stateLabel(printer.gcode_state)"></div>
+              <div class="mt-2 text-sm text-white truncate font-medium" x-text="printer.active_job ? printer.active_job.name : (isPrinting() && printer.subtask_name ? printer.subtask_name : 'Aktif baskı yok')" :title="printer.active_job ? printer.active_job.name : printer.subtask_name"></div>
+              <template x-if="printer.active_job && printer.active_job.filaments.length">
+                <div class="mt-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    <template x-for="f in printer.active_job.filaments" :key="f.id">
+                      <span class="chip" :class="filamentChipCls(f)" :title="filamentTitle(f)">
+                        <span class="w-2.5 h-2.5 rounded-full ring-1 ring-white/20 shrink-0" :style="`background:${f.color_hex}`"></span>
+                        <span x-text="filamentChipText(f, f.planned_g)"></span>
+                      </span>
+                    </template>
+                  </div>
+                  <div class="mt-1.5 text-[11px] text-zinc-500 tabular-nums" x-show="printer.active_job.total_planned_g"
+                    x-text="`${printer.active_job.filaments.length > 1 ? printer.active_job.filaments.length + ' filament · ' : ''}Toplam ${fmtG(printer.active_job.total_planned_g)} · şu ana kadar ≈ ${fmtG(printer.active_job.filaments.reduce((a, f) => a + (f.consumed_g || 0), 0))}`"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex justify-between text-sm mb-1.5">
+              <span class="text-zinc-400">İlerleme</span>
+              <span class="font-semibold text-white tabular-nums" x-text="`%${printer.percent || 0}`"></span>
+            </div>
+            <div class="h-2.5 rounded-full bg-ink-700 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 progress-stripes"
+                :class="printer.gcode_state === 'FAILED' ? 'bg-red-500' : (printer.gcode_state === 'FINISH' ? 'bg-emerald-500' : 'bg-bambu')"
+                :style="`width:${printer.percent || 0}%`"></div>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="mini-stat"><i data-lucide="timer" class="w-4 h-4 text-zinc-500"></i><div><div class="mini-label">Kalan Süre</div><div class="mini-value" x-text="isPrinting() ? fmtMinutes(printer.remaining_min) : '—'"></div></div></div>
+            <div class="mini-stat"><i data-lucide="layers" class="w-4 h-4 text-zinc-500"></i><div><div class="mini-label">Katman</div><div class="mini-value" x-text="printer.total_layers ? `${printer.layer} / ${printer.total_layers}` : '—'"></div></div></div>
+            <template x-for="n in nozzleList()" :key="'nozzle-' + n.id">
+              <div class="mini-stat" :class="nozzleList().length > 1 && n.active ? 'ring-1 ring-bambu/50' : ''">
+                <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+                <div>
+                  <div class="mini-label"><span x-text="nozzleLabel(n)"></span><span x-show="nozzleList().length > 1 && n.active" class="ml-1 text-bambu">●</span></div>
+                  <div class="mini-value"><span x-text="fmtTemp(n.temp)"></span><span class="text-zinc-500 text-xs" x-text="n.target ? ` / ${Math.round(n.target)}°` : ''"></span></div>
+                </div>
+              </div>
+            </template>
+            <div class="mini-stat"><i data-lucide="square-dashed-bottom" class="w-4 h-4 text-rose-400"></i><div><div class="mini-label">Tabla</div><div class="mini-value"><span x-text="fmtTemp(printer.bed)"></span><span class="text-zinc-500 text-xs" x-text="printer.bed_target ? ` / ${Math.round(printer.bed_target)}°` : ''"></span></div></div></div>
+            <template x-if="printer.has_chamber">
+              <div class="mini-stat"><i data-lucide="box" class="w-4 h-4 text-cyan-400"></i><div><div class="mini-label">Kabin</div><div class="mini-value" x-text="fmtTemp(printer.chamber)"></div></div></div>
+            </template>
+          </div>
+          <div class="mt-4 text-[11px] text-zinc-500 flex items-center gap-1.5" x-show="printer.connection_detail">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i><span x-text="printer.connection_detail"></span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 grid gap-6 xl:grid-cols-[minmax(0,1fr),12.5rem] content-start">
+        <!-- Canlı AMS görünümü -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="layout-grid" class="w-5 h-5 text-zinc-400"></i>
+              <h2 class="font-semibold text-white">AMS</h2>
+            </div>
+            <div class="text-xs text-zinc-500">Slota tıklayarak makara bağlayabilirsiniz</div>
+          </div>
+
+          <template x-if="!printer.ams || !printer.ams.units || printer.ams.units.length === 0">
+            <div>
+              <div x-show="printer.connection !== 'connected'" class="py-10 text-center text-zinc-500 text-sm">AMS verisi bekleniyor…</div>
+              <div x-show="printer.connection === 'connected'" class="py-10 text-center">
+                <div class="text-sm text-zinc-400">AMS bağlı değil</div>
+                <div class="text-[11px] text-zinc-500 mt-1">Harici makara üzerinden takip ediliyor.</div>
+              </div>
+            </div>
+          </template>
+
+          <div class="space-y-5">
+            <template x-for="unit in (printer.ams ? printer.ams.units : [])" :key="unit.id">
+              <div>
+                <div class="flex items-center gap-3 mb-2 text-xs text-zinc-500">
+                  <span class="font-semibold text-zinc-300" x-text="unit.name"></span>
+                  <span x-show="unit.type" class="px-1.5 py-0.5 rounded-md bg-white/5 ring-1 ring-white/10 text-[10px] text-zinc-400" x-text="unit.type"></span>
+                  <span x-show="unit.nozzle" class="px-1.5 py-0.5 rounded-md bg-sky-500/10 ring-1 ring-sky-400/20 text-[10px] text-sky-300" x-text="nozzleLabel(unit.nozzle)" title="Bu AMS'in beslediği nozul"></span>
+                  <span x-show="unit.temp" x-text="`${unit.temp}°C`"></span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <template x-for="slot in unit.slots" :key="slot.key">
+                    <div class="slot-card group" :class="[slot.active ? 'ring-2 ring-bambu/70' : '', slot.match_status === 'choose' ? 'ring-1 ring-amber-400/60' : '', slot.match_status === 'new_spool' ? 'ring-1 ring-violet-400/50' : '']">
+                      <div class="flex items-center justify-between w-full">
+                        <span class="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1"><span x-text="slot.label"></span><span x-show="slot.in_print && isPrinting()" class="w-1.5 h-1.5 rounded-full bg-bambu" title="Bu baskıda kullanılıyor"></span></span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-md font-medium" :class="slotStatus(slot).cls" x-text="slotStatus(slot).text"></span>
+                      </div>
+                      <button class="relative my-2" @click="slot.tray_type && openSlot(slot)" :disabled="!slot.tray_type">
+                        <template x-if="slot.tray_type">
+                          <svg viewBox="0 0 64 64" class="w-16 h-16 drop-shadow-lg transition group-hover:scale-105" :class="slot.active ? 'spin-slow' : ''">
+                            <circle cx="32" cy="32" r="30" :fill="slot.tray_color || '#888'" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+                            <circle cx="32" cy="32" r="23" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>
+                            <circle cx="32" cy="32" r="16" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1.2"/>
+                            <circle cx="32" cy="32" r="10" fill="#1a1c20" stroke="rgba(255,255,255,.25)"/>
+                            <rect x="30.5" y="22" width="3" height="5" rx="1" fill="#1a1c20" />
+                            <circle cx="32" cy="32" r="3.5" fill="#0a0b0d"/>
+                          </svg>
+                        </template>
+                        <template x-if="!slot.tray_type">
+                          <div class="w-16 h-16 rounded-full border-2 border-dashed border-zinc-700 grid place-items-center text-zinc-600 text-xs">Boş</div>
+                        </template>
+                      </button>
+                      <div class="text-center w-full">
+                        <div class="text-sm font-semibold text-white" x-text="slot.tray_type || '—'"></div>
+                        <div class="text-[11px] text-zinc-500 font-mono" x-text="slot.tray_color || ''"></div>
+                      </div>
+                      <!-- bağlı makara -->
+                      <template x-if="slot.spool">
+                        <div class="w-full mt-2">
+                          <div class="text-[11px] text-zinc-300 truncate text-center" x-text="slot.spool.label" :title="slot.spool.label"></div>
+                          <div class="h-1.5 rounded-full bg-ink-700 mt-1 overflow-hidden"><div class="h-full rounded-full" :class="pctColor(slot.spool)" :style="`width:${slot.spool.remaining_pct}%`"></div></div>
+                          <div class="text-[11px] text-center mt-0.5 tabular-nums" :class="slot.spool.is_critical ? 'text-red-300' : 'text-zinc-400'" x-text="fmtG(slot.spool.remaining_g)"></div>
+                        </div>
+                      </template>
+                      <!-- seçim gerekli -->
+                      <template x-if="slot.match_status === 'choose'">
+                        <div class="w-full mt-2 space-y-1">
+                          <template x-for="c in slot.candidates" :key="c.id">
+                            <button @click="assignSlot(slot, c.id)" class="w-full flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-amber-400/10 hover:bg-amber-400/25 text-amber-100 transition">
+                              <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white/20" :style="`background:${c.color_hex}`"></span>
+                              <span class="truncate" x-text="`${c.brand} · ${fmtG(c.remaining_g)}`"></span>
+                            </button>
+                          </template>
+                        </div>
+                      </template>
+                      <template x-if="canCreateSpool(slot)">
+                        <button @click="createSpoolForSlot(slot)" :disabled="slotBusy" class="mt-2 w-full inline-flex items-center justify-center gap-1 text-[11px] px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 text-violet-100 transition" title="Slotun materyal ve rengiyle 1000 g'lık yeni makara oluşturur ve bu slota bağlar"><i data-lucide="plus" class="w-3 h-3"></i> Yeni Makara Ekle</button>
+                      </template>
+                      <template x-if="slot.match_status === 'nomatch' || slot.match_status === 'new_spool'">
+                        <button @click="openSlot(slot)" class="mt-1 text-[11px] text-zinc-300 hover:text-white underline underline-offset-2">Makara Bağla</button>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Harici makara (vt_tray / çift nozulda ikinci harici makara) -->
+        <div class="card p-5 flex flex-col">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="disc-3" class="w-5 h-5 text-zinc-400"></i>
+            <div>
+              <h2 class="font-semibold text-white leading-tight">Harici Makara</h2>
+              <div class="text-[11px] text-zinc-500">External · AMS dışı</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 xl:grid-cols-1 gap-3 flex-1">
+            <template x-for="ext in externalSlots()" :key="ext.key">
+              <div class="slot-card group" :class="[ext.active ? 'ring-2 ring-bambu/70' : '', ext.match_status === 'choose' ? 'ring-1 ring-amber-400/60' : '', ext.match_status === 'new_spool' ? 'ring-1 ring-violet-400/50' : '']">
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-xs font-semibold text-zinc-400 inline-flex items-center gap-1"><span x-text="ext.label"></span><span x-show="ext.nozzle" class="text-[10px] font-normal text-sky-300" x-text="'· ' + nozzleLabel(ext.nozzle)"></span><span x-show="ext.in_print && isPrinting()" class="w-1.5 h-1.5 rounded-full bg-bambu" title="Bu baskıda kullanılıyor"></span></span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded-md font-medium" :class="slotStatus(ext).cls" x-text="ext.spool && !ext.tray_type ? 'Manuel' : slotStatus(ext).text"></span>
+                </div>
+                <button class="relative my-2" @click="openSlot(ext)" title="Makara bağla / değiştir">
+                  <template x-if="ext.tray_type || ext.spool">
+                    <svg viewBox="0 0 64 64" class="w-16 h-16 drop-shadow-lg transition group-hover:scale-105" :class="ext.active ? 'spin-slow' : ''">
+                      <circle cx="32" cy="32" r="30" :fill="ext.tray_color || (ext.spool ? ext.spool.color_hex : '#888')" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+                      <circle cx="32" cy="32" r="23" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>
+                      <circle cx="32" cy="32" r="16" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1.2"/>
+                      <circle cx="32" cy="32" r="10" fill="#1a1c20" stroke="rgba(255,255,255,.25)"/>
+                      <rect x="30.5" y="22" width="3" height="5" rx="1" fill="#1a1c20" />
+                      <circle cx="32" cy="32" r="3.5" fill="#0a0b0d"/>
+                    </svg>
+                  </template>
+                  <template x-if="!ext.tray_type && !ext.spool">
+                    <div class="w-16 h-16 rounded-full border-2 border-dashed border-zinc-700 grid place-items-center text-zinc-600 text-xs group-hover:border-zinc-500 transition">Boş</div>
+                  </template>
+                </button>
+                <div class="text-center w-full">
+                  <div class="text-sm font-semibold text-white" x-text="ext.tray_type || (ext.spool ? ext.spool.material : '—')"></div>
+                  <div class="text-[11px] text-zinc-500" x-text="ext.tray_color || (ext.tray_type ? '' : 'Yazıcıda seçilmedi')"></div>
+                </div>
+                <template x-if="ext.spool">
+                  <div class="w-full mt-2">
+                    <div class="text-[11px] text-zinc-300 truncate text-center" x-text="ext.spool.label" :title="ext.spool.label"></div>
+                    <div class="h-1.5 rounded-full bg-ink-700 mt-1 overflow-hidden"><div class="h-full rounded-full" :class="pctColor(ext.spool)" :style="`width:${ext.spool.remaining_pct}%`"></div></div>
+                    <div class="text-[11px] text-center mt-0.5 tabular-nums" :class="ext.spool.is_critical ? 'text-red-300' : 'text-zinc-400'" x-text="fmtG(ext.spool.remaining_g)"></div>
+                  </div>
+                </template>
+                <template x-if="ext.match_status === 'choose'">
+                  <div class="w-full mt-2 space-y-1">
+                    <template x-for="c in ext.candidates" :key="c.id">
+                      <button @click="assignSlot(ext, c.id)" class="w-full flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-amber-400/10 hover:bg-amber-400/25 text-amber-100 transition">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white/20" :style="`background:${c.color_hex}`"></span>
+                        <span class="truncate" x-text="`${c.brand} · ${fmtG(c.remaining_g)}`"></span>
+                      </button>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="canCreateSpool(ext)">
+                  <button @click="createSpoolForSlot(ext)" :disabled="slotBusy" class="mt-2 w-full inline-flex items-center justify-center gap-1 text-[11px] px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 text-violet-100 transition" title="Slotun materyal ve rengiyle 1000 g'lık yeni makara oluşturur ve bu slota bağlar"><i data-lucide="plus" class="w-3 h-3"></i> Yeni Makara Ekle</button>
+                </template>
+                <button @click="openSlot(ext)" class="mt-2 text-[11px] text-zinc-300 hover:text-white underline underline-offset-2" x-text="ext.spool ? 'Değiştir' : 'Makara Bağla'"></button>
+              </div>
+            </template>
+          </div>
+          <p class="mt-3 text-[11px] text-zinc-500 leading-snug">Yazıcı ekranında seçilen materyal/renk ile envanter otomatik eşleşir; seçilmemişse makarayı elle bağlayın.</p>
+        </div>
+        </div>
+      </div>
+
+      <!-- Son baskılar -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-white flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-zinc-400"></i>Son Baskılar</h2>
+          <button class="btn-ghost text-sm" @click="tab='history'">Tümü <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+        </div>
+        <div class="divide-y divide-white/5">
+          <template x-for="job in jobs.slice(0, 5)" :key="job.id">
+            <button @click="openJob(job)" class="w-full flex items-center gap-3 py-2.5 text-left hover:bg-white/[0.02] rounded-lg px-1 transition">
+              <div class="w-11 h-11 rounded-lg bg-ink-800 overflow-hidden shrink-0">
+                <template x-if="job.thumbnail"><img :src="job.thumbnail_url || `/thumbnails/${job.thumbnail}?v=${job.id}`" class="w-full h-full object-cover" loading="lazy"></template>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-white truncate" x-text="job.name"></div>
+                <div class="text-xs text-zinc-500 flex items-center gap-2">
+                  <span x-text="fmtDate(job.finished_at || job.started_at)"></span>
+                  <span class="flex -space-x-0.5" x-show="job.filaments.length > 1">
+                    <template x-for="f in job.filaments" :key="f.id"><span class="w-2.5 h-2.5 rounded-full ring-1" :class="f.is_unassigned ? 'ring-amber-400' : 'ring-ink-900'" :style="`background:${f.color_hex}`" :title="filamentTitle(f)"></span></template>
+                  </span>
+                </div>
+              </div>
+              <div class="text-sm text-zinc-300 tabular-nums hidden sm:block" x-text="fmtG(jobGrams(job))"></div>
+              <span class="badge" :class="jobStatusBadge(job).cls" x-text="jobStatusBadge(job).text"></span>
+              <template x-if="job.needs_assignment"><span class="badge bg-amber-400/15 text-amber-300 ring-amber-400/30" x-text="gramsMissing(job) ? 'Gramaj eksik' : 'Atanmamış'"></span></template>
+            </button>
+          </template>
+          <template x-if="jobs.length === 0"><div class="py-6 text-center text-sm text-zinc-500">Henüz baskı kaydı yok.</div></template>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ MAKARALAR -->
+    <section x-show="tab === 'spools'" class="space-y-5">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold text-white tracking-tight mr-auto">Makara Envanteri</h1>
+        <button class="btn-primary" @click="openSpoolModal(null)"><i data-lucide="plus" class="w-4 h-4"></i> Yeni Makara Ekle</button>
+      </div>
+      <div class="card p-3 flex flex-wrap gap-3 items-center">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"></i>
+          <input x-model="spoolFilter.q" class="input pl-9" placeholder="Marka, renk veya not ara…" />
+        </div>
+        <select x-model="spoolFilter.material" class="input !w-auto">
+          <option value="">Tüm Materyaller</option>
+          <template x-for="m in materials" :key="m"><option :value="m" x-text="m"></option></template>
+        </select>
+        <select x-model="spoolFilter.status" class="input !w-auto">
+          <option value="all">Tüm Durumlar</option>
+          <option value="active">Aktif</option>
+          <option value="empty">Tükendi</option>
+          <option value="archived">Arşiv</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        <template x-for="sp in spools" :key="sp.id">
+          <div class="card p-4 flex flex-col gap-3 hover:border-white/10 transition" :class="sp.status !== 'active' ? 'opacity-60' : ''">
+            <div class="flex items-start gap-3">
+              <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0 drop-shadow">
+                <circle cx="32" cy="32" r="30" :fill="sp.color_hex" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+                <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>
+                <circle cx="32" cy="32" r="10" fill="#1a1c20" stroke="rgba(255,255,255,.25)"/>
+                <circle cx="32" cy="32" r="3.5" fill="#0a0b0d"/>
+              </svg>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white" x-text="sp.material"></span>
+                  <template x-if="sp.is_critical"><span class="badge bg-red-500/15 text-red-300 ring-red-500/30">Kritik Stok</span></template>
+                  <template x-if="sp.status === 'empty'"><span class="badge bg-zinc-500/15 text-zinc-300 ring-zinc-500/30">Tükendi</span></template>
+                  <template x-if="sp.status === 'archived'"><span class="badge bg-zinc-500/15 text-zinc-300 ring-zinc-500/30">Arşiv</span></template>
+                  <template x-if="sp.is_sample"><span class="badge bg-violet-500/10 text-violet-300 ring-violet-500/20">Örnek</span></template>
+                </div>
+                <div class="mt-1 font-semibold text-white truncate" x-text="sp.color_name || sp.color_hex"></div>
+                <div class="text-xs text-zinc-500 truncate"><span x-text="sp.brand"></span> · <span class="font-mono" x-text="sp.color_hex"></span></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-semibold text-white tabular-nums" x-text="fmtG(sp.remaining_g)"></span>
+                <span class="text-xs text-zinc-500 tabular-nums"><span x-text="`%${fmtNum(sp.remaining_pct,0)}`"></span> · <span x-text="fmtG(sp.initial_weight_g)"></span></span>
+              </div>
+              <div class="h-2 rounded-full bg-ink-700 mt-1.5 overflow-hidden"><div class="h-full rounded-full transition-all" :class="pctColor(sp)" :style="`width:${sp.remaining_pct}%`"></div></div>
+              <div class="text-[11px] text-zinc-500 mt-1 flex justify-between">
+                <span x-text="sp.price_per_kg ? fmtTL(sp.price_per_kg) + '/kg' : 'Fiyat yok'"></span>
+                <span x-text="`Eşik: ${fmtG(sp.critical_threshold_g)}`"></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button class="icon-btn" title="Gram düş" @click="adjustSpool(sp, -1)"><i data-lucide="minus" class="w-4 h-4"></i></button>
+              <input type="number" min="1" class="input !py-1.5 text-center tabular-nums" placeholder="10" x-model="adjustAmount[sp.id]" />
+              <button class="icon-btn" title="Gram ekle" @click="adjustSpool(sp, 1)"><i data-lucide="plus" class="w-4 h-4"></i></button>
+              <span class="text-xs text-zinc-500">g</span>
+            </div>
+            <div class="flex gap-2 pt-1 border-t border-white/5">
+              <button class="btn-ghost text-xs flex-1" @click="openSpoolModal(sp)"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle</button>
+              <button class="btn-ghost text-xs flex-1" @click="markEmpty(sp)" :disabled="sp.status === 'empty'"><i data-lucide="package-x" class="w-3.5 h-3.5"></i> Tükendi İşaretle</button>
+            </div>
+          </div>
+        </template>
+      </div>
+      <template x-if="spools.length === 0">
+        <div class="card p-10 text-center text-zinc-500">
+          <div class="text-zinc-600 flex justify-center mb-2"><i data-lucide="disc-3" class="w-10 h-10"></i></div>
+          Filtreye uyan makara yok.
+        </div>
+      </template>
+    </section>
+
+    <!-- ============================================================ BASKI GEÇMİŞİ -->
+    <section x-show="tab === 'history'" class="space-y-5">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold text-white tracking-tight mr-auto">Baskı Geçmişi</h1>
+        <button class="btn-secondary" @click="openManual()"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Manuel Baskı Ekle</button>
+        <button class="btn-primary" @click="syncFtps()" :disabled="syncing">
+          <span :class="syncing ? 'animate-spin' : ''" class="inline-flex"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+          Yazıcıyla Senkronize Et (FTPS)
+        </button>
+      </div>
+
+      <!-- Sürükle bırak -->
+      <label class="block rounded-2xl border-2 border-dashed transition cursor-pointer p-6 text-center"
+        :class="dragOver ? 'border-bambu bg-bambu/10' : 'border-white/10 hover:border-white/20 bg-ink-900/40'"
+        @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false" @drop.prevent="onDrop($event)">
+        <input type="file" accept=".3mf" multiple class="hidden" @change="uploadFiles($event.target.files); $event.target.value=''" />
+        <div class="flex flex-col items-center gap-2">
+          <div class="w-12 h-12 rounded-2xl bg-bambu/15 text-bambu grid place-items-center">
+            <template x-if="!uploading"><span><i data-lucide="upload-cloud" class="w-6 h-6"></i></span></template>
+            <template x-if="uploading"><span class="animate-spin"><i data-lucide="loader-2" class="w-6 h-6"></i></span></template>
+          </div>
+          <div class="text-white font-medium" x-text="uploading ? 'Yükleniyor…' : '.3mf / .gcode.3mf dosyasını buraya sürükleyin'"></div>
+          <div class="text-xs text-zinc-500">veya tıklayıp seçin · Dilimlenmiş Bambu Studio dosyalarından gramaj, süre ve önizleme otomatik okunur</div>
+        </div>
+      </label>
+
+      <div class="card p-3 flex flex-wrap gap-3 items-center">
+        <label class="inline-flex items-center gap-2 pl-1 text-xs text-zinc-400 cursor-pointer select-none" title="Görünenlerin tümünü seç">
+          <input type="checkbox" class="job-check" :checked="allVisibleSelected()" @change="toggleSelectAll()" :disabled="!jobs.length" />
+          <span class="hidden sm:inline">Tümünü seç</span>
+        </label>
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"></i>
+          <input x-model="jobFilter.q" class="input pl-9" placeholder="Proje adı ara…" />
+        </div>
+        <div class="flex gap-1 p-1 rounded-xl bg-ink-800">
+          <template x-for="opt in [['','Tümü'],['finished','Tamamlandı'],['failed','İptal'],['unassigned','Atanmamış'],['running','Devam Eden']]" :key="opt[0]">
+            <button class="px-3 py-1.5 rounded-lg text-xs font-medium transition" :class="jobFilter.status === opt[0] ? 'bg-ink-600 text-white' : 'text-zinc-400 hover:text-white'" @click="jobFilter.status = opt[0]" x-text="opt[1]"></button>
+          </template>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <template x-for="job in jobs" :key="job.id">
+          <div class="card p-3 sm:p-4 flex items-center gap-3 sm:gap-4 hover:border-white/10 transition cursor-pointer" @click="openJob(job)"
+               :class="[job.needs_assignment ? '!border-amber-400/30' : '', isSelected(job) ? '!border-sky-400/50 bg-sky-500/[0.04]' : '']">
+            <label class="shrink-0 -m-2 p-2 cursor-pointer" @click.stop title="Seç">
+              <input type="checkbox" class="job-check" :checked="isSelected(job)" @change="toggleSelect(job)" />
+            </label>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-ink-800 overflow-hidden shrink-0 grid place-items-center">
+              <template x-if="job.thumbnail"><img :src="job.thumbnail_url || `/thumbnails/${job.thumbnail}?v=${job.id}`" class="w-full h-full object-cover" loading="lazy"></template>
+              <template x-if="!job.thumbnail"><span class="text-zinc-600"><i data-lucide="box" class="w-7 h-7"></i></span></template>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-white truncate" x-text="job.name"></span>
+                <span class="badge" :class="jobStatusBadge(job).cls" x-text="jobStatusBadge(job).text"></span>
+                <template x-if="job.needs_assignment"><span class="badge bg-amber-400/15 text-amber-300 ring-amber-400/30" x-text="gramsMissing(job) ? 'Gramaj eksik' : 'Atanmamış'"></span></template>
+                <template x-if="job.auto_refill"><span class="badge bg-cyan-500/15 text-cyan-200 ring-cyan-400/30 inline-flex items-center gap-1" :title="refillTitle(job)"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Auto-Refill</span></template>
+                <template x-for="pr in jobProjects(job)" :key="'jp' + pr.id">
+                  <span class="badge bg-white/5 text-zinc-300 ring-white/10 inline-flex items-center gap-1" data-no-i18n>
+                    <span class="w-1.5 h-1.5 rounded-full" :style="`background:${pr.color}`"></span><span x-text="pr.name"></span>
+                  </span>
+                </template>
+              </div>
+              <div class="text-xs text-zinc-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i><span x-text="fmtDate(job.finished_at || job.started_at)"></span></span>
+                <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i><span x-text="fmtDuration(job.duration_s || job.estimated_s)"></span></span>
+                <span x-text="sourceLabel(job.source)"></span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <template x-for="f in job.filaments" :key="f.id">
+                  <span class="chip" :class="filamentChipCls(f)" :title="filamentTitle(f)">
+                    <span class="w-2.5 h-2.5 rounded-full ring-1 ring-white/20 shrink-0" :style="`background:${f.color_hex}`"></span>
+                    <span x-text="filamentChipText(f, job.status === 'running' ? f.planned_g : f.used_g)"></span>
+                  </span>
+                </template>
+                <template x-if="job.filaments.length > 1"><span class="chip !bg-transparent text-zinc-400 tabular-nums" x-text="`Σ ${fmtG(jobGrams(job))}`"></span></template>
+                <template x-if="job.filaments.length === 0"><span class="chip !ring-amber-400/40 text-amber-200">Filament verisi yok</span></template>
+              </div>
+            </div>
+            <div class="text-right shrink-0 hidden sm:block">
+              <div class="font-semibold text-white tabular-nums" x-text="fmtTL(job.total_cost)"></div>
+              <div class="text-xs text-zinc-500 tabular-nums" x-text="fmtG(jobGrams(job))"></div>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0" @click.stop>
+              <template x-if="job.needs_assignment"><button class="icon-btn !text-amber-300" title="Makara ata" @click="openJob(job)"><i data-lucide="link" class="w-4 h-4"></i></button></template>
+              <template x-if="canMarkCompleted(job)"><button class="icon-btn !text-emerald-300" title="Tamamlandı Olarak İşaretle" @click="markCompleted(job)"><i data-lucide="circle-check" class="w-4 h-4"></i></button></template>
+              <button class="icon-btn hover:!text-red-300" title="Sil" @click="askDeleteJob(job)"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </template>
+        <template x-if="jobs.length === 0">
+          <div class="card p-10 text-center text-zinc-500">Kayıt bulunamadı.</div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ============================================================ PROJELER -->
+    <section x-show="tab === 'projects'" class="space-y-5">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="mr-auto">
+          <h1 class="text-2xl font-semibold text-white tracking-tight">Projeler</h1>
+          <p class="text-sm text-zinc-500 mt-1">Baskıları gruplayın; filament, elektrik ve ek maliyetlerle toplam tutarı ve önerilen satış fiyatını görün.</p>
+        </div>
+        <button class="btn-primary" @click="openProjectModal(null)"><i data-lucide="folder-plus" class="w-4 h-4"></i> Yeni Proje</button>
+      </div>
+
+      <template x-if="projects.length === 0">
+        <div class="card p-10 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-500/15 text-sky-300 grid place-items-center"><i data-lucide="folder-kanban" class="w-6 h-6"></i></div>
+          <div class="text-white font-medium">Henüz proje yok.</div>
+          <p class="text-sm text-zinc-500 max-w-md mx-auto">Baskı Geçmişi'nde baskıları seçip "Projeye Ekle" ile ya da "Yeni Proje" ile başlayın.</p>
+          <div class="flex justify-center gap-2 pt-1">
+            <button class="btn-secondary" @click="tab = 'history'"><i data-lucide="history" class="w-4 h-4"></i> Baskı Geçmişi</button>
+            <button class="btn-primary" @click="openProjectModal(null)"><i data-lucide="folder-plus" class="w-4 h-4"></i> Yeni Proje</button>
+          </div>
+        </div>
+      </template>
+
+      <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+        <template x-for="p in projects" :key="p.id">
+          <div class="card overflow-hidden flex flex-col">
+            <div class="h-1" :style="`background:${p.color}`"></div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="flex items-start gap-3">
+                <span class="mt-1 w-3 h-3 rounded-full shrink-0 ring-2 ring-white/10" :style="`background:${p.color}`"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-white truncate" x-text="p.name" data-no-i18n></div>
+                  <div class="text-xs text-zinc-500 line-clamp-2" x-show="p.description" x-text="p.description" data-no-i18n></div>
+                </div>
+                <button class="icon-btn" title="Düzenle" @click="openProjectModal(p)"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button class="icon-btn hover:!text-red-300" title="Sil" @click="deleteProject(p)"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+
+              <template x-if="p.thumbnails.length">
+                <div class="flex gap-1.5">
+                  <template x-for="(t, i) in p.thumbnails" :key="i">
+                    <img :src="t" class="w-14 h-14 rounded-lg object-cover bg-ink-800" loading="lazy" alt="" />
+                  </template>
+                </div>
+              </template>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="info"><span>Baskı</span><b x-text="p.costs.job_count"></b></div>
+                <div class="info"><span>Filament</span><b x-text="fmtG(p.costs.total_grams)"></b></div>
+                <div class="info"><span>Süre</span><b x-text="fmtDuration(p.costs.total_seconds)"></b></div>
+              </div>
+
+              <div class="rounded-xl bg-ink-800/60 border border-white/5 divide-y divide-white/5 text-sm">
+                <div class="flex justify-between px-3 py-2"><span class="text-zinc-400">Filament Maliyeti</span><span class="tabular-nums text-zinc-200" x-text="fmtTL(p.costs.filament_cost)"></span></div>
+                <div class="flex justify-between px-3 py-2"><span class="text-zinc-400">Elektrik <span class="text-[11px] text-zinc-600" x-text="'(' + electricityNote(p) + ')'"></span></span><span class="tabular-nums text-zinc-200" x-text="fmtTL(p.costs.electricity_cost)"></span></div>
+                <div class="flex justify-between px-3 py-2"><span class="text-zinc-400">Ek Maliyet</span><span class="tabular-nums text-zinc-200" x-text="fmtTL(p.costs.extra_cost)"></span></div>
+                <div class="flex justify-between px-3 py-2 font-medium"><span class="text-white">Toplam Maliyet</span><span class="tabular-nums text-white" x-text="fmtTL(p.costs.total_cost)"></span></div>
+                <div class="flex justify-between px-3 py-2"><span class="text-zinc-400">Kâr Marjı <span class="text-[11px] text-zinc-600" x-text="'(%' + fmtNum(p.costs.markup_percent, 0) + ')'"></span></span><span class="tabular-nums" :class="p.costs.profit >= 0 ? 'text-emerald-300' : 'text-red-300'" x-text="(p.costs.profit >= 0 ? '+' : '') + fmtTL(p.costs.profit)"></span></div>
+                <div class="flex items-center justify-between px-3 py-2.5 bg-emerald-500/[0.06] rounded-b-xl"><span class="text-emerald-200 font-medium">Önerilen Satış Fiyatı</span><span class="tabular-nums text-lg font-semibold text-emerald-300" x-text="fmtTL(p.costs.suggested_price)"></span></div>
+              </div>
+
+              <button type="button" class="w-full btn-secondary justify-center" @click="openProjectAddJobs(p)"><i data-lucide="plus" class="w-4 h-4"></i> Baskı Ekle</button>
+              <button type="button" class="w-full btn-ghost justify-between" @click="toggleProject(p)" :disabled="!p.costs.job_count">
+                <span><span x-text="openProjectId === p.id ? 'Baskıları gizle' : 'Baskıları göster'"></span> (<span x-text="p.costs.job_count"></span>)</span>
+                <span class="inline-flex transition" :class="openProjectId === p.id ? 'rotate-180' : ''"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+              </button>
+              <template x-if="openProjectId === p.id">
+                <div class="space-y-1.5 -mt-2">
+                  <template x-for="job in (projectJobs[p.id] || [])" :key="'pj' + job.id">
+                    <div class="flex items-center gap-3 p-2 rounded-xl bg-ink-800/50 hover:bg-ink-800 transition cursor-pointer" @click="openJob(job)">
+                      <div class="w-10 h-10 rounded-lg bg-ink-700 overflow-hidden shrink-0 grid place-items-center">
+                        <template x-if="job.thumbnail_url"><img :src="job.thumbnail_url" class="w-full h-full object-cover" loading="lazy" alt="" /></template>
+                        <template x-if="!job.thumbnail_url"><span class="text-zinc-600"><i data-lucide="box" class="w-4 h-4"></i></span></template>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm text-white truncate" x-text="job.name" data-no-i18n></div>
+                        <div class="text-[11px] text-zinc-500"><span x-text="fmtDate(job.finished_at || job.started_at)"></span> · <span x-text="fmtG(jobGrams(job))"></span></div>
+                      </div>
+                      <span class="text-xs tabular-nums text-zinc-300" x-text="fmtTL(job.total_cost)"></span>
+                      <button class="icon-btn hover:!text-red-300" title="Projeden çıkar" @click.stop="removeFromProject(p, job)"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ============================================================ İSTATİSTİKLER -->
+    <section x-show="tab === 'stats'" class="space-y-5">
+      <h1 class="text-2xl font-semibold text-white tracking-tight">İstatistikler & Analitik</h1>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="stat-card"><div class="stat-label">Başarı Oranı</div><div class="stat-value text-emerald-300" x-text="`%${successRate()}`"></div><div class="stat-sub"><span x-text="chartTotals.success"></span> / <span x-text="chartTotals.success + chartTotals.failed"></span> baskı</div></div>
+        <div class="stat-card"><div class="stat-label">Filament Maliyeti</div><div class="stat-value" x-text="fmtTL(summary.filament_cost)"></div><div class="stat-sub">tüm zamanlar</div></div>
+        <div class="stat-card"><div class="stat-label">Elektrik Maliyeti</div><div class="stat-value" x-text="fmtTL(summary.electricity_cost)"></div><div class="stat-sub" x-text="`${settings.printer_power_w || 0} W · ${fmtTL(settings.electricity_price)}/kWh`"></div></div>
+        <div class="stat-card"><div class="stat-label">Ortalama / Baskı</div><div class="stat-value" x-text="summary.total_prints ? fmtG(summary.total_filament_g / summary.total_prints) : '—'"></div><div class="stat-sub" x-text="summary.total_prints ? fmtTL(summary.total_cost / summary.total_prints) : ''"></div></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="card p-5"><h3 class="chart-title">Aylık Filament Tüketimi (g)</h3><div class="h-64"><canvas id="chartGrams"></canvas></div></div>
+        <div class="card p-5"><h3 class="chart-title">Materyal Dağılımı</h3><div class="h-64"><canvas id="chartMaterial"></canvas></div></div>
+        <div class="card p-5"><h3 class="chart-title">Baskı Başarı / İptal</h3><div class="h-64"><canvas id="chartSuccess"></canvas></div></div>
+        <div class="card p-5"><h3 class="chart-title">Aylık Harcama (<span x-text="currencyCode()"></span>)</h3><div class="h-64"><canvas id="chartCost"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ AYARLAR -->
+    <section x-show="tab === 'settings'" class="space-y-5 max-w-4xl">
+      <h1 class="text-2xl font-semibold text-white tracking-tight">Ayarlar</h1>
+
+      <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-white flex items-center gap-2"><i data-lucide="wifi" class="w-5 h-5 text-zinc-400"></i>Yazıcı Bağlantısı (LAN)</h2>
+          <div class="pill" :class="connectionInfo().cls"><span class="w-2 h-2 rounded-full" :class="connectionInfo().dot"></span><span x-text="connectionInfo().text"></span></div>
+        </div>
+        <p class="text-xs text-zinc-500">Yazıcı ekranında: IP adresi ve Access Code → Ayarlar → WLAN / Ağ; seri numarası → Ayarlar → Cihaz.</p>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="field">
+            <label for="printer-ip" class="text-xs text-zinc-400">Yazıcı IP Adresi</label>
+            <input id="printer-ip" class="input font-mono" x-model="settingsForm.printer_ip" placeholder="192.168.1.50" />
+            <button type="button" class="btn-secondary w-full justify-center" @click="discoverPrinter()" :disabled="discovering" title="Seri numarasına göre yazıcının güncel IP adresini bulur">
+              <span :class="discovering ? 'animate-pulse' : ''" class="inline-flex"><i data-lucide="radar" class="w-4 h-4"></i></span>
+              <span x-text="discovering ? 'Aranıyor…' : 'Yazıcıyı Ağda Bul'"></span>
+            </button>
+          </div>
+          <label class="field"><span>Seri Numarası (SN)</span><input class="input font-mono" x-model="settingsForm.printer_serial" placeholder="01P00A000000000" /></label>
+          <label class="field"><span>Access Code</span>
+            <div class="relative">
+              <input class="input font-mono pr-10" :type="showAccessCode ? 'text' : 'password'" x-model="settingsForm.access_code" :placeholder="settings.access_code_set ? '•••••••• (kayıtlı)' : '8 haneli kod'" autocomplete="off" />
+              <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white" @click="showAccessCode = !showAccessCode" title="Göster / gizle"><i data-lucide="eye" class="w-4 h-4"></i></button>
+            </div>
+          </label>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 items-end">
+          <label class="field sm:col-span-1"><span>Yazıcı Modeli</span>
+            <select class="input" x-model="settingsForm.printer_model">
+              <option value="">Otomatik tespit</option>
+              <template x-for="o in (settings.printer_model_options || [])" :key="o.key"><option :value="o.key" x-text="o.display_name" :selected="o.key === settingsForm.printer_model"></option></template>
+            </select>
+          </label>
+          <div class="sm:col-span-2 text-xs text-zinc-500 pb-2">
+            <template x-if="settings.printer_model_detected && settings.printer_model_detected.display_name">
+              <span>Şu an: <b class="text-zinc-300" x-text="settings.printer_model_detected.display_name"></b> (<span x-text="modelSourceText(settings.printer_model_detected.source)"></span>)</span>
+            </template>
+            <template x-if="!(settings.printer_model_detected && settings.printer_model_detected.display_name)">
+              <span>Model, yazıcıya bağlanınca otomatik tespit edilir. Tanınmazsa buradan seçebilirsiniz.</span>
+            </template>
+          </div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-ink-800/60 border border-white/5">
+          <div>
+            <div class="text-sm font-medium text-white">Simülasyon Modu</div>
+            <div class="text-xs text-zinc-500" x-text="settings.simulation_forced_reason ? ('Zorunlu: ' + settings.simulation_forced_reason) : 'Kapatınca gerçek yazıcıya MQTT/FTPS ile bağlanılır.'"></div>
+          </div>
+          <button type="button" @click="settingsForm.simulation_mode = !settingsForm.simulation_mode" class="toggle" :class="settingsForm.simulation_mode ? 'bg-violet-500' : 'bg-ink-600'">
+            <span class="toggle-dot" :class="settingsForm.simulation_mode ? 'translate-x-5' : 'translate-x-0'"></span>
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn-primary" @click="saveSettings()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button>
+          <button class="btn-secondary" @click="testConnection()" :disabled="testing">
+            <span :class="testing ? 'animate-spin' : ''" class="inline-flex"><i data-lucide="activity" class="w-4 h-4"></i></span>
+            <span x-text="testing ? 'Test ediliyor…' : 'Bağlantıyı Test Et'"></span>
+          </button>
+        </div>
+        <template x-if="testResult">
+          <div class="space-y-2">
+            <template x-for="r in [['MQTT (8883)', testResult.mqtt], ['FTPS (990)', testResult.ftps]]" :key="r[0]">
+              <div class="flex items-start gap-3 p-3 rounded-xl border" :class="r[1].ok ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-red-500/30 bg-red-500/10'">
+                <span class="text-lg leading-none" x-text="r[1].ok ? '✓' : '✗'" :class="r[1].ok ? 'text-emerald-300' : 'text-red-300'"></span>
+                <div><div class="text-sm font-medium text-white" x-text="r[0]"></div><div class="text-xs" :class="r[1].ok ? 'text-emerald-200/80' : 'text-red-200/80'" x-text="r[1].message"></div></div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <!-- Bambu Cloud hesabı: ev ağı dışındayken (okul vb.) bulut üzerinden takip -->
+      <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <h2 class="font-semibold text-white flex items-center gap-2"><i data-lucide="cloud" class="w-5 h-5 text-zinc-400"></i>Bambu Cloud Hesabı</h2>
+          <div class="pill" :class="settings.cloud_logged_in && !settings.cloud_expired ? 'text-emerald-300 bg-emerald-500/10 ring-emerald-500/30' : (settings.cloud_expired ? 'text-amber-300 bg-amber-500/10 ring-amber-500/30' : 'text-zinc-400 bg-white/5 ring-white/10')">
+            <span class="w-2 h-2 rounded-full" :class="settings.cloud_logged_in && !settings.cloud_expired ? 'bg-emerald-400' : (settings.cloud_expired ? 'bg-amber-400' : 'bg-zinc-500')"></span>
+            <span x-text="settings.cloud_expired ? 'Oturum süresi doldu' : (settings.cloud_logged_in ? 'Giriş yapıldı' : 'Giriş yapılmadı')"></span>
+          </div>
+        </div>
+        <p class="text-xs text-zinc-500">Hibrit bağlantı: önce yerel ağ (IP) denenir; ulaşılamazsa Bambu Cloud üzerinden bağlanılır ve ev ağına dönünce sessizce yerel ağa geçilir. Ev ağı dışındayken baskı önizlemesi, gramaj ve AMS eşleşmesi Bambu Cloud'dan alınır. <b class="text-zinc-300">Şifreniz saklanmaz</b>; yalnızca oturum token'ı ve kullanıcı kimliği (uid) bu bilgisayardaki veritabanına kaydedilir.</p>
+
+        <!-- Giriş yapılmış -->
+        <template x-if="settings.cloud_logged_in">
+          <div class="space-y-3">
+            <div class="grid sm:grid-cols-3 gap-3 text-sm">
+              <div class="p-3 rounded-xl bg-ink-800/60 border border-white/5"><div class="text-xs text-zinc-500">Hesap</div><div class="text-white truncate" x-text="settings.cloud_email || '—'"></div></div>
+              <div class="p-3 rounded-xl bg-ink-800/60 border border-white/5"><div class="text-xs text-zinc-500">MQTT kullanıcısı</div><div class="text-white font-mono" x-text="settings.cloud_uid ? 'u_' + settings.cloud_uid : '—'"></div></div>
+              <div class="p-3 rounded-xl bg-ink-800/60 border border-white/5"><div class="text-xs text-zinc-500">Oturum geçerlilik</div><div :class="settings.cloud_expired ? 'text-amber-300' : 'text-white'" x-text="fmtDate(settings.cloud_expires_at)"></div></div>
+            </div>
+            <template x-if="settings.cloud_expired">
+              <div class="text-xs text-amber-300">Oturumun süresi doldu. Çıkış yapıp yeniden giriş yapın.</div>
+            </template>
+            <div x-init="cloudDevices === null && loadCloudDevices()">
+            <!-- Bambu Cloud hesabındaki yazıcılar -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs text-zinc-400">Hesabınızdaki yazıcılar</div>
+                <button type="button" class="text-xs text-zinc-400 hover:text-white inline-flex items-center gap-1" @click="loadCloudDevices()"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile</button>
+              </div>
+              <template x-if="cloudDevices === null"><div class="text-xs text-zinc-500">Liste yükleniyor…</div></template>
+              <template x-if="cloudDevices && cloudDevices.length === 0"><div class="text-xs text-zinc-500">Hesabınıza bağlı yazıcı bulunamadı.</div></template>
+              <template x-for="d in (cloudDevices || [])" :key="d.serial">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-ink-800/60 border" :class="d.serial === settings.printer_serial ? 'border-bambu/50' : 'border-white/5'">
+                  <span class="w-2 h-2 rounded-full shrink-0" :class="d.online ? 'bg-emerald-400' : 'bg-zinc-600'" :title="d.online ? 'Çevrimiçi' : 'Çevrimdışı'"></span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm text-white truncate"><span x-text="d.product ? 'Bambu Lab ' + d.product : d.name"></span> <span class="text-zinc-500" x-show="d.name && d.product" x-text="'· ' + d.name"></span></div>
+                    <div class="text-[11px] text-zinc-500 font-mono" x-text="d.serial"></div>
+                  </div>
+                  <template x-if="d.serial === settings.printer_serial"><span class="text-xs text-bambu font-medium">Seçili</span></template>
+                  <template x-if="d.serial !== settings.printer_serial">
+                    <button type="button" class="btn-secondary !py-1.5 text-xs" @click="selectCloudDevice(d.serial)" :disabled="wizard.busy">Bu Yazıcıyı Kullan</button>
+                  </template>
+                </div>
+              </template>
+            </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn-secondary" @click="syncCloud()" :disabled="cloudSyncing || settings.cloud_expired">
+                <span :class="cloudSyncing ? 'animate-spin' : ''" class="inline-flex"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+                <span x-text="cloudSyncing ? 'Senkronize ediliyor…' : 'Buluttan Geçmişi Senkronize Et'"></span>
+              </button>
+              <button class="btn bg-red-500/15 text-red-200 hover:bg-red-500/25 ring-1 ring-red-500/30" @click="cloudLogout()"><i data-lucide="log-out" class="w-4 h-4"></i> Çıkış Yap</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- Giriş formu -->
+        <template x-if="!settings.cloud_logged_in && cloudStep === 'login'">
+          <form class="space-y-3" @submit.prevent="cloudLogin()">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="field"><span>E-posta</span><input type="email" class="input" x-model="cloudForm.email" placeholder="ornek@eposta.com" autocomplete="username" /></label>
+              <label class="field"><span>Şifre</span><input type="password" class="input" x-model="cloudForm.password" autocomplete="current-password" /></label>
+            </div>
+            <button type="submit" class="btn-primary" :disabled="cloudBusy">
+              <span :class="cloudBusy ? 'animate-spin' : ''" class="inline-flex"><i data-lucide="log-in" class="w-4 h-4"></i></span>
+              <span x-text="cloudBusy ? 'Giriş yapılıyor…' : 'Giriş Yap'"></span>
+            </button>
+          </form>
+        </template>
+
+        <!-- Doğrulama kodu / 2FA -->
+        <template x-if="!settings.cloud_logged_in && cloudStep === 'code'">
+          <form class="space-y-3" @submit.prevent="cloudVerify()">
+            <p class="text-sm text-zinc-300" x-text="cloudKind === 'tfa' ? 'İki adımlı doğrulama: doğrulayıcı uygulamanızdaki 6 haneli kodu girin.' : 'Bambu Lab e-posta adresinize 6 haneli bir doğrulama kodu gönderdi.'"></p>
+            <label class="field max-w-xs"><span>Doğrulama Kodu</span><input class="input font-mono tracking-[0.3em] text-center" x-model="cloudForm.code" inputmode="numeric" maxlength="8" placeholder="000000" autocomplete="one-time-code" /></label>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="btn-primary" :disabled="cloudBusy"><i data-lucide="shield-check" class="w-4 h-4"></i> <span x-text="cloudBusy ? 'Doğrulanıyor…' : 'Doğrula'"></span></button>
+              <template x-if="cloudKind === 'verify_code'"><button type="button" class="btn-secondary" @click="cloudResend()" :disabled="cloudBusy"><i data-lucide="mail" class="w-4 h-4"></i> Kodu Yeniden Gönder</button></template>
+              <button type="button" class="btn-ghost" @click="cloudCancel()">Vazgeç</button>
+            </div>
+          </form>
+        </template>
+      </div>
+
+      <div class="card p-5 space-y-4">
+        <h2 class="font-semibold text-white flex items-center gap-2"><i data-lucide="calculator" class="w-5 h-5 text-zinc-400"></i>Maliyet & Eşleştirme</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <label class="field"><span>Para Birimi</span><input class="input font-mono uppercase" maxlength="3" x-model="settingsForm.currency" @input="onCurrencyInput()" :placeholder="currencyCode()" title="ISO 4217 kodu: TRY, USD, EUR, GBP…" />
+            <span x-show="settings.currency && (settingsForm.currency || '').trim().toUpperCase() !== settings.currency" class="text-[11px] text-amber-300 normal-case font-normal">Kayıtlı fiyatlar dönüştürülmez; yalnızca birim değişir.</span></label>
+          <label class="field"><span>Elektrik Birim Fiyatı (<span x-text="currencyCode()"></span>/kWh)</span><input type="number" step="0.01" min="0" class="input" x-model="settingsForm.electricity_price" /></label>
+          <label class="field"><span>Yazıcı Ortalama Güç (W)</span><input type="number" step="1" min="0" class="input" x-model="settingsForm.printer_power_w" /></label>
+          <label class="field"><span>Renk Toleransı (ΔE2000)</span><input type="number" step="1" min="1" max="100" class="input" x-model="settingsForm.match_tolerance" /></label>
+          <label class="field"><span>Varsayılan Kritik Eşik (g)</span><input type="number" step="10" min="0" class="input" x-model="settingsForm.default_critical_g" /></label>
+        </div>
+        <div class="rounded-xl bg-ink-800/60 border border-white/5 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-end gap-3">
+          <div class="flex items-center gap-2 lg:mr-auto">
+            <i data-lucide="zap" class="w-5 h-5 text-yellow-300 shrink-0"></i>
+            <div>
+              <div class="text-sm text-white font-medium">Saatlik elektrik maliyeti</div>
+              <div class="text-lg font-semibold tabular-nums text-yellow-200" x-text="hourlyLabel(formHourlyCost())"></div>
+              <div class="text-[11px] text-zinc-500"><span x-text="`${Number(settingsForm.printer_power_w) || 0} W`"></span> × <span x-text="`${fmtNum(Number(settingsForm.electricity_price) || 0, 2)} ${formCurrency()}/kWh`"></span></div>
+            </div>
+          </div>
+          <label class="field lg:w-56"><span>Referans Konut Tarifesi (<span x-text="formCurrency()"></span>/kWh)</span><input type="number" step="0.01" min="0" class="input" x-model="settingsForm.reference_tariff" placeholder="Tarife bilinmiyor" title="Para biriminize göre yaklaşık konut elektrik fiyatı; kendi faturanıza göre değiştirebilirsiniz" /></label>
+          <button type="button" class="btn-secondary" @click="suggestEnergy()" title="Algılanan yazıcı modelinin ortalama gücünü ve referans tarifeyi doldurur"><i data-lucide="sparkles" class="w-4 h-4"></i> Yazıcı Modelime Göre Öner</button>
+        </div>
+        <p class="text-xs text-zinc-500">Renk toleransı: AMS rengi ile envanterdeki makara rengi arasındaki algısal fark (CIEDE2000). 0–5 neredeyse aynı, 10–20 benzer tonlar.</p>
+        <button class="btn-primary" @click="saveSettings()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button>
+      </div>
+
+      <div class="card p-5 space-y-4">
+        <h2 class="font-semibold text-white flex items-center gap-2"><i data-lucide="database" class="w-5 h-5 text-zinc-400"></i>Veri Yönetimi</h2>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn-secondary" href="/api/backup/sqlite"><i data-lucide="download" class="w-4 h-4"></i> SQLite Yedeği İndir</a>
+          <a class="btn-secondary" href="/api/backup/json"><i data-lucide="file-json" class="w-4 h-4"></i> JSON Dışa Aktar</a>
+          <button class="btn bg-red-500/15 text-red-200 hover:bg-red-500/25 ring-1 ring-red-500/30" @click="clearSamples()"><i data-lucide="eraser" class="w-4 h-4"></i> Örnek Verileri Temizle</button>
+        </div>
+        <p class="text-xs text-zinc-500">"Örnek Verileri Temizle" yalnızca ilk açılışta eklenen örnek makaraları, örnek geçmişi ve simülasyon baskılarını siler.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ MODALLAR -->
+
+  <!-- ============================================================ İLK KURULUM SİHİRBAZI -->
+  <div x-show="wizard.open" x-transition.opacity class="modal-backdrop">
+    <div class="modal max-w-2xl">
+      <div class="modal-head">
+        <h3 class="flex items-center gap-2"><img src="/static/brand/logo.png" alt="" class="w-7 h-7" /> <span>SpoolPulse</span> <span class="text-zinc-500 font-normal">·</span> <span>Kurulum Sihirbazı</span></h3>
+        <div class="flex items-center rounded-lg ring-1 ring-white/10 overflow-hidden text-[11px] font-semibold" data-no-i18n>
+          <button type="button" class="px-2 py-1" :class="lang === 'tr' ? 'bg-white/15 text-white' : 'text-zinc-500'" @click="setLang('tr')">TR</button>
+          <button type="button" class="px-2 py-1" :class="lang === 'en' ? 'bg-white/15 text-white' : 'text-zinc-500'" @click="setLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="modal-body space-y-4">
+
+        <template x-if="wizard.step === 'choose'">
+          <div class="space-y-3">
+            <p class="text-sm text-zinc-300">SpoolPulse'a hoş geldiniz! Bambu Lab yazıcınızın filament kullanımını ve baskı geçmişini takip etmek için nasıl bağlanmak istersiniz?</p>
+            <button type="button" class="w-full text-left p-4 rounded-xl bg-ink-800/60 border border-white/10 hover:border-bambu/50 transition flex gap-3" @click="wizardGo('lan')">
+              <i data-lucide="wifi" class="w-6 h-6 text-bambu shrink-0"></i>
+              <div><div class="font-semibold text-white">Yerel Ağ (LAN) Bağlantısı</div><div class="text-xs text-zinc-400">Yazıcının IP adresi, Seri Numarası ve Access Code ile doğrudan bağlanın. En hızlısı; internet gerekmez.</div></div>
+            </button>
+            <button type="button" class="w-full text-left p-4 rounded-xl bg-ink-800/60 border border-white/10 hover:border-bambu/50 transition flex gap-3" @click="wizardGo('cloud')">
+              <i data-lucide="cloud" class="w-6 h-6 text-sky-400 shrink-0"></i>
+              <div><div class="font-semibold text-white">Bambu Cloud Girişi</div><div class="text-xs text-zinc-400">Bambu hesabınızla giriş yapın; yazıcınız otomatik bulunur ve ev ağı dışındayken de takip edilir.</div></div>
+            </button>
+            <button type="button" class="w-full text-left p-4 rounded-xl bg-ink-800/60 border border-white/10 hover:border-bambu/50 transition flex gap-3" @click="wizardFinish(true)" :disabled="wizard.busy">
+              <i data-lucide="flask-conical" class="w-6 h-6 text-violet-400 shrink-0"></i>
+              <div><div class="font-semibold text-white">Simülasyon Modunda Dene</div><div class="text-xs text-zinc-400">Yazıcı olmadan, sanal bir yazıcı ve örnek verilerle uygulamayı keşfedin.</div></div>
+            </button>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-ink-800/40 border border-white/5">
+              <i data-lucide="banknote" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+              <div class="flex-1 text-xs text-zinc-400">Para birimi: tüm fiyatlar (makara kg fiyatı, elektrik, proje maliyeti) bu birimde tutulur. Dil değiştirmek onu değiştirmez.</div>
+              <input class="input !w-20 font-mono uppercase text-center" maxlength="3" :value="settings.currency || ''" @change="wizardCurrency($event.target.value)" title="ISO 4217 kodu: TRY, USD, EUR, GBP…" />
+            </div>
+            <div class="text-right"><button type="button" class="btn-ghost text-xs" @click="wizardFinish(false)">Daha sonra</button></div>
+          </div>
+        </template>
+
+        <template x-if="wizard.step === 'lan'">
+          <div class="space-y-4">
+            <p class="text-xs text-zinc-500">Yazıcı ekranında: IP adresi ve Access Code → Ayarlar → WLAN / Ağ; seri numarası → Ayarlar → Cihaz.</p>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <label class="field"><span>Yazıcı IP Adresi</span><input class="input font-mono" x-model="settingsForm.printer_ip" placeholder="192.168.1.50" /></label>
+              <label class="field"><span>Seri Numarası (SN)</span><input class="input font-mono" x-model="settingsForm.printer_serial" placeholder="01P00A000000000" /></label>
+              <label class="field"><span>Access Code</span><input class="input font-mono" type="password" x-model="settingsForm.access_code" placeholder="8 haneli kod" autocomplete="off" /></label>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-secondary" @click="discoverPrinter()" :disabled="discovering"><i data-lucide="radar" class="w-4 h-4"></i> <span x-text="discovering ? 'Aranıyor…' : 'Yazıcıyı Ağda Bul'"></span></button>
+              <button type="button" class="btn-secondary" @click="testConnection()" :disabled="testing"><i data-lucide="activity" class="w-4 h-4"></i> <span x-text="testing ? 'Test ediliyor…' : 'Bağlantıyı Test Et'"></span></button>
+            </div>
+            <template x-if="testResult">
+              <div class="space-y-1 text-xs">
+                <div :class="testResult.mqtt.ok ? 'text-emerald-300' : 'text-red-300'" x-text="(testResult.mqtt.ok ? '✓ ' : '✗ ') + testResult.mqtt.message"></div>
+                <div :class="testResult.ftps.ok ? 'text-emerald-300' : 'text-red-300'" x-text="(testResult.ftps.ok ? '✓ ' : '✗ ') + testResult.ftps.message"></div>
+              </div>
+            </template>
+            <div class="flex justify-between gap-2 pt-2">
+              <button type="button" class="btn-ghost" @click="wizardGo('choose')"><i data-lucide="arrow-left" class="w-4 h-4"></i> Geri</button>
+              <button type="button" class="btn-primary" @click="wizardSaveLan()" :disabled="wizard.busy"><i data-lucide="check" class="w-4 h-4"></i> Kaydet ve Bağlan</button>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="wizard.step === 'cloud'">
+          <div class="space-y-4">
+            <template x-if="!settings.cloud_logged_in && cloudStep === 'login'">
+              <form class="space-y-3" @submit.prevent="cloudLogin()">
+                <p class="text-xs text-zinc-500">Şifreniz saklanmaz; yalnızca oturum token'ı bu bilgisayardaki veritabanına kaydedilir. Not: Yazıcıda <b class="text-zinc-300">LAN Only Mode</b> açıksa bulut bağlantısı çalışmaz.</p>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <label class="field"><span>E-posta</span><input type="email" class="input" x-model="cloudForm.email" autocomplete="username" /></label>
+                  <label class="field"><span>Şifre</span><input type="password" class="input" x-model="cloudForm.password" autocomplete="current-password" /></label>
+                </div>
+                <button type="submit" class="btn-primary" :disabled="cloudBusy"><i data-lucide="log-in" class="w-4 h-4"></i> <span x-text="cloudBusy ? 'Giriş yapılıyor…' : 'Giriş Yap'"></span></button>
+              </form>
+            </template>
+            <template x-if="!settings.cloud_logged_in && cloudStep === 'code'">
+              <form class="space-y-3" @submit.prevent="cloudVerify()">
+                <p class="text-sm text-zinc-300" x-text="cloudKind === 'tfa' ? 'İki adımlı doğrulama: doğrulayıcı uygulamanızdaki 6 haneli kodu girin.' : 'Bambu Lab e-posta adresinize 6 haneli bir doğrulama kodu gönderdi.'"></p>
+                <label class="field max-w-xs"><span>Doğrulama Kodu</span><input class="input font-mono tracking-[0.3em] text-center" x-model="cloudForm.code" inputmode="numeric" maxlength="8" placeholder="000000" autocomplete="one-time-code" /></label>
+                <div class="flex flex-wrap gap-2">
+                  <button type="submit" class="btn-primary" :disabled="cloudBusy"><i data-lucide="shield-check" class="w-4 h-4"></i> <span x-text="cloudBusy ? 'Doğrulanıyor…' : 'Doğrula'"></span></button>
+                  <template x-if="cloudKind === 'verify_code'"><button type="button" class="btn-secondary" @click="cloudResend()" :disabled="cloudBusy">Kodu Yeniden Gönder</button></template>
+                </div>
+              </form>
+            </template>
+            <template x-if="settings.cloud_logged_in">
+              <div>
+            <!-- Bambu Cloud hesabındaki yazıcılar -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs text-zinc-400">Hesabınızdaki yazıcılar</div>
+                <button type="button" class="text-xs text-zinc-400 hover:text-white inline-flex items-center gap-1" @click="loadCloudDevices()"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile</button>
+              </div>
+              <template x-if="cloudDevices === null"><div class="text-xs text-zinc-500">Liste yükleniyor…</div></template>
+              <template x-if="cloudDevices && cloudDevices.length === 0"><div class="text-xs text-zinc-500">Hesabınıza bağlı yazıcı bulunamadı.</div></template>
+              <template x-for="d in (cloudDevices || [])" :key="d.serial">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-ink-800/60 border" :class="d.serial === settings.printer_serial ? 'border-bambu/50' : 'border-white/5'">
+                  <span class="w-2 h-2 rounded-full shrink-0" :class="d.online ? 'bg-emerald-400' : 'bg-zinc-600'" :title="d.online ? 'Çevrimiçi' : 'Çevrimdışı'"></span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm text-white truncate"><span x-text="d.product ? 'Bambu Lab ' + d.product : d.name"></span> <span class="text-zinc-500" x-show="d.name && d.product" x-text="'· ' + d.name"></span></div>
+                    <div class="text-[11px] text-zinc-500 font-mono" x-text="d.serial"></div>
+                  </div>
+                  <template x-if="d.serial === settings.printer_serial"><span class="text-xs text-bambu font-medium">Seçili</span></template>
+                  <template x-if="d.serial !== settings.printer_serial">
+                    <button type="button" class="btn-secondary !py-1.5 text-xs" @click="selectCloudDevice(d.serial)" :disabled="wizard.busy">Bu Yazıcıyı Kullan</button>
+                  </template>
+                </div>
+              </template>
+            </div>
+              </div>
+            </template>
+            <div class="flex justify-between gap-2 pt-2">
+              <button type="button" class="btn-ghost" @click="cloudCancel(); wizardGo('choose')"><i data-lucide="arrow-left" class="w-4 h-4"></i> Geri</button>
+            </div>
+          </div>
+        </template>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Baskı Geçmişi: çoklu seçim özet çubuğu -->
+  <div x-show="tab === 'history' && selection.length > 0" x-transition.opacity class="fixed bottom-4 inset-x-0 z-[75] px-3 pointer-events-none">
+    <div class="pointer-events-auto max-w-3xl mx-auto rounded-2xl border border-sky-400/30 bg-ink-900/95 backdrop-blur-xl shadow-2xl shadow-black/60 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div class="flex items-center gap-2">
+        <span class="min-w-[1.75rem] h-7 px-1.5 rounded-lg bg-sky-500/20 text-sky-200 grid place-items-center font-semibold text-sm tabular-nums" x-text="selectionTotals().count"></span>
+        <span class="text-sm text-white">baskı seçildi</span>
+      </div>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+        <span class="inline-flex items-center gap-1"><i data-lucide="weight" class="w-3.5 h-3.5"></i><b class="text-zinc-100 tabular-nums" x-text="fmtG(selectionTotals().grams)"></b></span>
+        <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i><b class="text-zinc-100 tabular-nums" x-text="fmtDuration(selectionTotals().seconds)"></b></span>
+        <span class="inline-flex items-center gap-1"><i data-lucide="wallet" class="w-3.5 h-3.5"></i><b class="text-zinc-100 tabular-nums" x-text="fmtTL(selectionTotals().cost)"></b></span>
+      </div>
+      <div class="ml-auto flex gap-2">
+        <button class="btn-ghost" @click="clearSelection()"><i data-lucide="x" class="w-4 h-4"></i> Temizle</button>
+        <button class="btn-primary" @click="openAddToProject()"><i data-lucide="folder-plus" class="w-4 h-4"></i> Projeye Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projeye ekle modalı -->
+  <!-- Projeye baskı ekle (proje kartından) -->
+  <div x-show="projectAddJobs.open" x-transition.opacity class="modal-backdrop !z-[78]" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) projectAddJobs.open = false; $el._bd = false" @keydown.escape.window="projectAddJobs.open = false">
+    <div class="modal max-w-2xl">
+      <template x-if="projectAddJobs.project">
+        <div class="flex flex-col max-h-[85vh]">
+          <div class="modal-head">
+            <h3 class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" :style="`background:${projectAddJobs.project.color}`"></span><span>Baskı Ekle</span><span class="text-zinc-500 font-normal truncate" x-text="'· ' + projectAddJobs.project.name" data-no-i18n></span></h3>
+            <button class="icon-btn" @click="projectAddJobs.open = false" title="Kapat"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="px-5 pt-4">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input class="input !pl-9" x-model="projectAddJobs.q" placeholder="Baskı adı, dosya veya not ara…" />
+            </div>
+          </div>
+          <div class="modal-body flex-1 overflow-y-auto space-y-1.5">
+            <template x-if="projectAddJobs.loading"><div class="text-sm text-zinc-500 py-6 text-center">Yükleniyor…</div></template>
+            <template x-if="!projectAddJobs.loading && !pickerJobs().length"><div class="text-sm text-zinc-500 py-6 text-center">Eşleşen baskı yok.</div></template>
+            <template x-for="job in pickerJobs()" :key="'pk' + job.id">
+              <label class="flex items-center gap-3 p-2 rounded-xl border transition"
+                     :class="inProject(job, projectAddJobs.project) ? 'opacity-50 cursor-not-allowed border-transparent' : (isPicked(job) ? 'border-sky-400/50 bg-sky-500/[0.06] cursor-pointer' : 'border-white/5 hover:bg-white/[0.03] cursor-pointer')">
+                <input type="checkbox" class="job-check" :checked="isPicked(job) || inProject(job, projectAddJobs.project)" :disabled="inProject(job, projectAddJobs.project)" @change="togglePick(job)" />
+                <div class="w-11 h-11 rounded-lg bg-ink-700 overflow-hidden shrink-0 grid place-items-center">
+                  <template x-if="job.thumbnail_url"><img :src="job.thumbnail_url" class="w-full h-full object-cover" loading="lazy" alt="" /></template>
+                  <template x-if="!job.thumbnail_url"><span class="text-zinc-600"><i data-lucide="box" class="w-4 h-4"></i></span></template>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm text-white truncate" x-text="job.name" data-no-i18n></span>
+                    <template x-if="inProject(job, projectAddJobs.project)"><span class="badge bg-emerald-500/15 text-emerald-300 ring-emerald-400/30">Bu projede</span></template>
+                    <template x-for="pr in otherProjects(job)" :key="'op' + pr.id">
+                      <span class="badge bg-white/5 text-zinc-300 ring-white/10 inline-flex items-center gap-1" data-no-i18n>
+                        <span class="w-1.5 h-1.5 rounded-full" :style="`background:${pr.color}`"></span><span x-text="pr.name"></span>
+                      </span>
+                    </template>
+                    <template x-if="job.auto_refill"><span class="badge bg-cyan-500/15 text-cyan-200 ring-cyan-400/30">Auto-Refill</span></template>
+                  </div>
+                  <div class="text-[11px] text-zinc-500"><span x-text="fmtDate(job.finished_at || job.started_at)"></span> · <span x-text="fmtG(jobGrams(job))"></span> · <span x-text="jobStatusBadge(job).text"></span></div>
+                </div>
+                <span class="text-xs tabular-nums text-zinc-300" x-text="fmtTL(job.total_cost)"></span>
+              </label>
+            </template>
+          </div>
+          <div class="modal-foot">
+            <div class="text-xs text-zinc-400 mr-auto" x-show="projectAddJobs.picked.length">
+              <span x-text="`${pickedTotals().count} baskı seçildi`"></span> · <span x-text="fmtG(pickedTotals().grams)"></span> · <span x-text="fmtTL(pickedTotals().cost)"></span>
+            </div>
+            <button type="button" class="btn-secondary" :class="projectAddJobs.picked.length ? '' : 'ml-auto'" @click="projectAddJobs.open = false">Vazgeç</button>
+            <button type="button" class="btn-primary" :disabled="!projectAddJobs.picked.length || projectAddJobs.busy" @click="addPickedToProject()"><i data-lucide="folder-plus" class="w-4 h-4"></i> Projeye Ekle</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div x-show="addToProjectModal.open" x-transition.opacity class="modal-backdrop !z-[78]" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) addToProjectModal.open = false; $el._bd = false" @keydown.escape.window="addToProjectModal.open = false">
+    <div class="modal max-w-md">
+      <div class="modal-head">
+        <h3 class="flex items-center gap-2"><i data-lucide="folder-plus" class="w-5 h-5 text-sky-300"></i> Projeye Ekle</h3>
+        <button class="icon-btn" @click="addToProjectModal.open = false" title="Kapat"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <p class="text-sm text-zinc-400"><b class="text-white tabular-nums" x-text="selection.length"></b> baskı seçili projeye eklenecek. Bir baskı birden fazla projede olabilir.</p>
+        <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+          <template x-for="p in projects" :key="'ap' + p.id">
+            <label class="flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition" :class="addToProjectModal.projectId === p.id ? 'border-sky-400/50 bg-sky-500/10' : 'border-white/5 bg-ink-800/60 hover:border-white/10'">
+              <input type="radio" class="accent-sky-500" name="add-project" :checked="addToProjectModal.projectId === p.id" @change="addToProjectModal.projectId = p.id" />
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="`background:${p.color}`"></span>
+              <span class="flex-1 min-w-0 text-sm text-white truncate" x-text="p.name" data-no-i18n></span>
+              <span class="text-[11px] text-zinc-500 tabular-nums"><span x-text="p.costs.job_count"></span> baskı</span>
+            </label>
+          </template>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition" :class="addToProjectModal.projectId === 'new' || !projects.length ? 'border-sky-400/50 bg-sky-500/10' : 'border-white/5 bg-ink-800/60 hover:border-white/10'">
+            <input type="radio" class="accent-sky-500" name="add-project" :checked="addToProjectModal.projectId === 'new' || !projects.length" @change="addToProjectModal.projectId = 'new'" />
+            <i data-lucide="plus" class="w-4 h-4 text-zinc-400"></i>
+            <span class="text-sm text-white">Yeni proje oluştur</span>
+          </label>
+        </div>
+        <template x-if="addToProjectModal.projectId === 'new' || !projects.length">
+          <label class="field"><span>Proje Adı</span><input class="input" x-model="addToProjectModal.newName" placeholder="ör. Müşteri Siparişi" @keydown.enter.prevent="addSelectionToProject()" /></label>
+        </template>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary ml-auto" @click="addToProjectModal.open = false">Vazgeç</button>
+        <button class="btn-primary" @click="addSelectionToProject()" :disabled="addToProjectModal.busy"><i data-lucide="check" class="w-4 h-4"></i> Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proje oluştur / düzenle modalı -->
+  <div x-show="projectModal.open" x-transition.opacity class="modal-backdrop" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) projectModal.open = false; $el._bd = false" @keydown.escape.window="projectModal.open = false">
+    <div class="modal max-w-lg">
+      <template x-if="projectModal.data">
+        <form @submit.prevent="saveProject()">
+          <div class="modal-head">
+            <h3 x-text="projectModal.data.id ? 'Projeyi Düzenle' : 'Yeni Proje'"></h3>
+            <button type="button" class="icon-btn" @click="projectModal.open = false" title="Kapat"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="modal-body space-y-4">
+            <label class="field"><span>Proje Adı</span><input class="input" x-model="projectModal.data.name" maxlength="120" placeholder="ör. Figürler, Müşteri Siparişi, Masa Düzenleyici" required /></label>
+            <label class="field"><span>Açıklama</span><textarea class="input min-h-[64px]" x-model="projectModal.data.description" maxlength="2000" placeholder="İsteğe bağlı not"></textarea></label>
+            <div class="field">
+              <span>Renk</span>
+              <div class="flex flex-wrap gap-2">
+                <template x-for="c in projectColors" :key="c">
+                  <button type="button" class="w-7 h-7 rounded-full ring-2 transition" :class="projectModal.data.color === c ? 'ring-white scale-110' : 'ring-transparent hover:ring-white/30'" :style="`background:${c}`" @click="projectModal.data.color = c" :title="c"></button>
+                </template>
+                <input type="color" class="w-7 h-7 rounded-full bg-transparent cursor-pointer" x-model="projectModal.data.color" title="Özel renk" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <label class="field"><span>Elektrik (<span x-text="currencyCode()"></span>/saat)</span><input type="number" step="0.01" min="0" class="input" x-model="projectModal.data.electricity_rate" :placeholder="globalRateLabel()" /></label>
+              <label class="field"><span>Ek Maliyet (<span x-text="currencyCode()"></span>)</span><input type="number" step="0.01" min="0" class="input" x-model="projectModal.data.extra_cost" /></label>
+              <div class="field"><span>Kâr Marjı (%)</span><input type="number" step="1" min="-100" class="input" x-model="projectModal.data.markup_percent" />
+                <div class="flex gap-1.5 mt-1.5">
+                  <template x-for="m in markupChips" :key="'mk' + m">
+                    <button type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium ring-1 transition"
+                            :class="Number(projectModal.data.markup_percent) === m ? 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40' : 'bg-white/5 text-zinc-300 ring-white/10 hover:bg-white/10'"
+                            @click="projectModal.data.markup_percent = m" x-text="'%' + m"></button>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-500" x-show="projectModal.data.electricity_rate === '' || projectModal.data.electricity_rate === null">Elektrik boş: <span class="text-zinc-300" x-text="globalRateLabel()"></span></p>
+            <p class="text-xs text-zinc-500">Toplam maliyet = filament + elektrik + ek maliyet (ambalaj, boya, kargo…). Önerilen satış fiyatı = toplam maliyet × (1 + kâr marjı). Elektrik boş bırakılırsa Ayarlar'daki fiyat ve güçle hesaplanan baskı başı elektrik maliyeti kullanılır.</p>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-secondary ml-auto" @click="projectModal.open = false">Vazgeç</button>
+            <button type="submit" class="btn-primary" :disabled="projectModal.saving"><i data-lucide="check" class="w-4 h-4"></i> Kaydet</button>
+          </div>
+        </form>
+      </template>
+    </div>
+  </div>
+
+  <!-- Makara modalı -->
+  <div x-show="spoolModal.open" x-transition.opacity class="modal-backdrop" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) spoolModal.open = false; $el._bd = false" @keydown.escape.window="spoolModal.open = false">
+    <div class="modal max-w-2xl">
+      <div class="modal-head">
+        <h3 x-text="spoolModal.data.id ? 'Makarayı Düzenle' : 'Yeni Makara Ekle'"></h3>
+        <button class="icon-btn" @click="spoolModal.open = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form class="modal-body space-y-4" @submit.prevent="saveSpool()">
+        <div class="grid sm:grid-cols-3 gap-4">
+          <label class="field"><span>Marka</span><input class="input" x-model="spoolModal.data.brand" placeholder="Elegoo, eSun…" /></label>
+          <label class="field"><span>Materyal</span>
+            <select class="input" x-model="spoolModal.data.material"><template x-for="m in materials" :key="m"><option :value="m" x-text="m" :selected="m === spoolModal.data.material"></option></template></select>
+          </label>
+          <label class="field"><span>Renk Adı</span><input class="input" x-model="spoolModal.data.color_name" /></label>
+        </div>
+        <div>
+          <div class="text-xs text-zinc-400 mb-2">Hazır Renk Paleti</div>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="p in palette" :key="p[1]">
+              <button type="button" @click="pickColor(p[0], p[1])" class="w-8 h-8 rounded-full ring-2 transition hover:scale-110"
+                :class="spoolModal.data.color_hex.toUpperCase() === p[1] ? 'ring-white' : 'ring-white/10'" :style="`background:${p[1]}`" :title="p[0]"></button>
+            </template>
+          </div>
+          <div class="flex items-center gap-3 mt-3">
+            <input type="color" class="w-10 h-10 rounded-lg bg-transparent cursor-pointer" x-model="spoolModal.data.color_hex" />
+            <input class="input font-mono !w-36" x-model="spoolModal.data.color_hex" placeholder="#RRGGBB" />
+            <span class="text-xs text-zinc-500">Özel hex renk</span>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <label class="field"><span>Başlangıç Ağırlığı (g)</span><input type="number" step="1" min="1" class="input" x-model="spoolModal.data.initial_weight_g" /></label>
+          <label class="field"><span>Kalan Gramaj (g)</span><input type="number" step="0.1" min="0" class="input" x-model="spoolModal.data.remaining_g" /></label>
+          <label class="field"><span>Boş Makara Darası (g)</span><input type="number" step="1" min="0" class="input" x-model="spoolModal.data.spool_weight_g" /></label>
+          <label class="field"><span>Kg Fiyatı (<span x-text="currencyCode()"></span>)</span><input type="number" step="0.01" min="0" class="input" x-model="spoolModal.data.price_per_kg" /></label>
+          <label class="field"><span>Kritik Stok Eşiği (g)</span><input type="number" step="1" min="0" class="input" x-model="spoolModal.data.critical_threshold_g" /></label>
+          <label class="field"><span>Durum</span>
+            <select class="input" x-model="spoolModal.data.status">
+              <option value="active">Aktif</option><option value="empty">Tükendi</option><option value="archived">Arşiv</option>
+            </select>
+          </label>
+        </div>
+        <p class="text-[11px] text-zinc-500">İpucu: Makarayı tartıyorsanız kalan gramaj = tartı − dara.</p>
+        <label class="field"><span>Notlar</span><textarea rows="2" class="input" x-model="spoolModal.data.notes"></textarea></label>
+        <div class="flex items-center gap-2 pt-2">
+          <template x-if="spoolModal.data.id"><button type="button" class="btn-ghost text-red-300" @click="deleteSpool(spoolModal.data)"><i data-lucide="trash-2" class="w-4 h-4"></i> Sil</button></template>
+          <div class="ml-auto flex gap-2">
+            <button type="button" class="btn-secondary" @click="spoolModal.open = false">Vazgeç</button>
+            <button type="submit" class="btn-primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Baskı detay / atama modalı -->
+  <div x-show="jobModal.open" x-transition.opacity class="modal-backdrop" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) jobModal.open = false; $el._bd = false" @keydown.escape.window="jobModal.open = false">
+    <div class="modal max-w-3xl">
+      <template x-if="jobModal.job">
+        <div>
+          <div class="modal-head">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="truncate" x-text="jobModal.job.name"></h3>
+              <span class="badge" :class="jobStatusBadge(jobModal.job).cls" x-text="jobStatusBadge(jobModal.job).text"></span>
+              <template x-if="jobModal.job.needs_assignment"><span class="badge bg-amber-400/15 text-amber-300 ring-amber-400/30" x-text="gramsMissing(jobModal.job) ? 'Gramaj eksik' : 'Atanmamış'"></span></template>
+              <template x-if="jobModal.job.auto_refill"><span class="badge bg-cyan-500/15 text-cyan-200 ring-cyan-400/30 inline-flex items-center gap-1" :title="refillTitle(jobModal.job)"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Auto-Refill</span></template>
+            </div>
+            <button class="icon-btn" @click="jobModal.open = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="modal-body space-y-5">
+            <div class="grid sm:grid-cols-[180px,1fr] gap-5">
+              <div class="w-full aspect-square rounded-2xl bg-ink-800 overflow-hidden grid place-items-center">
+                <template x-if="jobModal.job.thumbnail"><img :src="jobModal.job.thumbnail_url || `/thumbnails/${jobModal.job.thumbnail}?v=${jobModal.job.id}`" class="w-full h-full object-cover"></template>
+                <template x-if="!jobModal.job.thumbnail"><span class="text-zinc-600"><i data-lucide="box" class="w-12 h-12"></i></span></template>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-sm content-start">
+                <div class="info"><span>Başlangıç</span><b x-text="fmtDate(jobModal.job.started_at)"></b></div>
+                <div class="info"><span>Bitiş</span><b x-text="fmtDate(jobModal.job.finished_at)"></b></div>
+                <div class="info"><span>Süre</span><b x-text="fmtDuration(jobModal.job.duration_s)"></b></div>
+                <div class="info"><span>Tahmini Süre</span><b x-text="fmtDuration(jobModal.job.estimated_s)"></b></div>
+                <div class="info"><span>Filament Maliyeti</span><b x-text="fmtTL(jobModal.job.filament_cost)"></b></div>
+                <div class="info"><span>Elektrik</span><b x-text="fmtTL(jobModal.job.electricity_cost)"></b></div>
+                <div class="info"><span>Toplam</span><b class="text-bambu" x-text="fmtTL(jobModal.job.total_cost)"></b></div>
+                <div class="info"><span>Kaynak</span><b x-text="sourceLabel(jobModal.job.source)"></b></div>
+                <div class="info col-span-2" x-show="jobModal.job.file_name"><span>Dosya</span><b class="font-mono text-xs break-all" x-text="jobModal.job.file_name"></b></div>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <label class="field sm:col-span-3"><span>Proje Adı</span><input class="input" x-model="jobModal.name" /></label>
+              <template x-if="jobModal.job.status !== 'running'">
+                <label class="field"><span>Durum</span>
+                  <select class="input" x-model="jobModal.status"><option value="finished">Tamamlandı</option><option value="failed">İptal / Başarısız</option></select>
+                </label>
+              </template>
+              <template x-if="jobModal.job.status !== 'running' && jobModal.status === 'failed'">
+                <label class="field"><span>İptal Anındaki İlerleme (%)</span><input type="number" min="0" max="100" step="1" class="input" x-model="jobModal.progress" /></label>
+              </template>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="text-sm font-semibold text-white">Filament Kullanımı & Makara Ataması</div>
+                <button class="btn-ghost text-xs" @click="addJobRow()" x-show="jobModal.job.status !== 'running'"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Satır Ekle</button>
+              </div>
+              <template x-if="jobModal.job.needs_assignment">
+                <div class="mb-3 text-xs text-amber-200 bg-amber-400/10 border border-amber-400/20 rounded-xl px-3 py-2"
+                  x-text="jobModal.rows.some((r) => r.deducted_g > 0)
+                    ? `${jobModal.rows.filter((r) => r.is_unassigned).length} filament atanmamış; diğerlerinin gramajı kendi makaralarından düşüldü. Önerilen makaraya tek tıkla atayabilirsiniz.`
+                    : 'Bu baskıdaki gramaj henüz bir makaradan düşülmedi. Her filament için makara seçip kaydedin.'"></div>
+              </template>
+              <div class="space-y-2">
+                <template x-for="(row, i) in jobModal.rows" :key="i">
+                  <div class="p-2.5 rounded-xl bg-ink-800/70 border" :class="row.is_unassigned ? 'border-amber-400/30' : 'border-white/5'">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="w-6 h-6 rounded-full ring-1 ring-white/20 shrink-0" :style="`background:${row.color_hex}`"></span>
+                    <div class="w-28 shrink-0">
+                      <div class="text-sm text-white font-medium truncate">
+                        <span x-show="row.ams_slot" class="text-[10px] font-semibold px-1 py-px rounded mr-1"
+                          :class="(row.ams_slot || '').startsWith('Harici') ? 'bg-orange-500/15 text-orange-300' : 'bg-white/10 text-zinc-300'" x-text="row.ams_slot"></span><span x-text="row.material"></span>
+                      </div>
+                      <div class="text-[10px] text-zinc-500 truncate" x-text="`${row.color_name || ''}${row.planned_g ? ' · plan ' + fmtG(row.planned_g) : ''}`"></div>
+                    </div>
+                    <select class="input flex-1 min-w-[180px]" x-model.number="row.spool_id" :disabled="jobModal.job.status === 'running'"
+                      :class="!row.spool_id && row.used_g > 0 ? '!border-amber-400/50' : ''">
+                      <option value="">— Makara seçin (atanmamış) —</option>
+                      <template x-for="sp in spoolOptionsFor(row)" :key="sp.id">
+                        <option :value="sp.id" :selected="sp.id === row.spool_id" x-text="`${sp.material} · ${sp.color_name || sp.color_hex} · ${sp.brand} (${fmtG(sp.remaining_g)})`"></option>
+                      </template>
+                    </select>
+                    <div class="flex items-center gap-1">
+                      <input type="number" step="0.1" min="0" class="input !w-24 text-right tabular-nums" x-model="row.used_g" :disabled="jobModal.job.status === 'running'" />
+                      <span class="text-xs text-zinc-500">g</span>
+                    </div>
+                  </div>
+                  <!-- hangi makaradan düşüldü / nasıl eşleşti -->
+                  <div class="mt-1.5 pl-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" x-show="row.id">
+                    <template x-if="row.deducted_g > 0">
+                      <span class="text-emerald-300/90 inline-flex items-center gap-1"><i data-lucide="arrow-down-right" class="w-3 h-3"></i><span x-text="`${fmtG(row.deducted_g)} düşüldü ← ${row.spool_label}`"></span></span>
+                    </template>
+                    <template x-if="!(row.deducted_g > 0) && row.spool_id && jobModal.job.status === 'running'">
+                      <span class="text-sky-300/90" x-text="`Bitince düşülecek ← ${row.spool_label}`"></span>
+                    </template>
+                    <template x-if="row.is_unassigned">
+                      <span class="text-amber-300 font-medium">Atanmamış — gramaj hiçbir makaradan düşülmedi</span>
+                    </template>
+                    <span class="text-zinc-500" x-show="matchSourceLabel(row.match_source)" x-text="matchSourceLabel(row.match_source)"></span>
+                    <template x-if="row.refill_from">
+                      <span class="text-cyan-200/90 inline-flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i><span x-text="refillRowText(row)"></span></span>
+                    </template>
+                  </div>
+                  <!-- tek tık atama önerileri -->
+                  <template x-if="row.is_unassigned && (jobModal.suggestions[row.id] || []).length">
+                    <div class="mt-2 pl-8 flex flex-wrap gap-1.5">
+                      <template x-for="sg in jobModal.suggestions[row.id]" :key="sg.spool_id">
+                        <button class="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg transition"
+                          :class="sg.recommended ? 'bg-bambu/15 hover:bg-bambu/30 text-emerald-100 ring-1 ring-bambu/40' : 'bg-white/5 hover:bg-white/10 text-zinc-200 ring-1 ring-white/10'"
+                          @click="quickAssign(row, sg.spool_id)" :disabled="jobModal.saving">
+                          <i data-lucide="link" class="w-3 h-3"></i>
+                          <span class="w-2.5 h-2.5 rounded-full ring-1 ring-white/20" :style="`background:${sg.color_hex}`"></span>
+                          <span x-text="`${sg.slot ? sg.slot + ' · ' : ''}${sg.label} · ${fmtG(sg.remaining_g)}`"></span>
+                        </button>
+                      </template>
+                    </div>
+                  </template>
+                  </div>
+                </template>
+                <template x-if="jobModal.rows.length === 0">
+                  <div class="text-sm text-zinc-500 p-3 rounded-xl bg-ink-800/50">Bu baskı için filament verisi yok. "Satır Ekle" ile makara ve gramaj girin.</div>
+                </template>
+              </div>
+            </div>
+
+            <label class="field"><span>Notlar</span><textarea rows="2" class="input" x-model="jobModal.notes"></textarea></label>
+          </div>
+          <div class="modal-foot">
+            <button class="btn-ghost text-red-300" @click="askDeleteJob(jobModal.job)"><i data-lucide="trash-2" class="w-4 h-4"></i> Sil</button>
+            <template x-if="canMarkCompleted(jobModal.job)">
+              <button class="btn-ghost text-emerald-300" @click="markCompleted(jobModal.job)"><i data-lucide="circle-check" class="w-4 h-4"></i> Tamamlandı Olarak İşaretle</button>
+            </template>
+            <div class="ml-auto flex gap-2">
+              <button class="btn-secondary" @click="jobModal.open = false">Kapat</button>
+              <button class="btn-primary" @click="saveJob()" :disabled="jobModal.saving">Kaydet</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Slot makara seçimi -->
+  <div x-show="slotModal.open" x-transition.opacity class="modal-backdrop" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) slotModal.open = false; $el._bd = false" @keydown.escape.window="slotModal.open = false">
+    <div class="modal max-w-lg">
+      <template x-if="slotModal.slot">
+        <div>
+          <div class="modal-head">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full ring-1 ring-white/20" :style="`background:${slotModal.slot.tray_color}`"></span>
+              <h3 x-text="slotModal.slot.is_external ? `Harici Makara${slotModal.slot.tray_type ? ' · ' + slotModal.slot.tray_type : ''}` : `Slot ${slotModal.slot.label} · ${slotModal.slot.tray_type}`"></h3>
+            </div>
+            <button class="icon-btn" @click="slotModal.open = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="modal-body space-y-3">
+            <label class="flex items-center gap-2 text-xs text-zinc-400"><input type="checkbox" x-model="slotModal.filter" class="accent-bambu"> Sadece aynı materyali göster</label>
+            <div class="max-h-80 overflow-y-auto space-y-1.5 pr-1">
+              <template x-for="sp in slotSpoolOptions()" :key="sp.id">
+                <button @click="assignSlot(slotModal.slot, sp.id)" class="w-full flex items-center gap-3 p-2.5 rounded-xl border transition text-left"
+                  :class="slotModal.slot.spool && slotModal.slot.spool.id === sp.id ? 'border-bambu/60 bg-bambu/10' : 'border-white/5 bg-ink-800/60 hover:bg-ink-700'">
+                  <span class="w-7 h-7 rounded-full ring-1 ring-white/20 shrink-0" :style="`background:${sp.color_hex}`"></span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-white truncate" x-text="`${sp.color_name || sp.color_hex} ${sp.material}`"></div>
+                    <div class="text-xs text-zinc-500" x-text="sp.brand"></div>
+                  </div>
+                  <span class="text-sm tabular-nums" :class="sp.is_critical ? 'text-red-300' : 'text-zinc-300'" x-text="fmtG(sp.remaining_g)"></span>
+                </button>
+              </template>
+              <template x-if="slotSpoolOptions().length === 0"><div class="text-sm text-zinc-500 p-3">Aktif makara yok. Önce envantere makara ekleyin.</div></template>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn-ghost text-zinc-300" @click="assignSlot(slotModal.slot, null)" x-show="slotModal.slot.spool"><i data-lucide="unlink" class="w-4 h-4"></i> Bağlantıyı Kaldır</button>
+            <button class="btn-secondary ml-auto" @click="tab='spools'; slotModal.open=false; openSpoolModal(null)"><i data-lucide="plus" class="w-4 h-4"></i> Yeni Makara</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Baskı silme -->
+  <div x-show="deleteModal.open" x-transition.opacity class="modal-backdrop !z-[60]" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) deleteModal.open = false; $el._bd = false">
+    <div class="modal max-w-md">
+      <template x-if="deleteModal.job">
+        <div>
+          <div class="modal-head"><h3>Baskıyı Sil</h3></div>
+          <div class="modal-body space-y-3">
+            <p class="text-sm text-zinc-300"><b class="text-white" x-text="deleteModal.job.name"></b> kaydı silinecek.</p>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-ink-800/70 border border-white/5 cursor-pointer">
+              <input type="checkbox" x-model="deleteModal.refund" class="mt-0.5 accent-bambu" />
+              <span class="text-sm"><span class="text-white">Düşülen gramajı makaralara iade et</span><br>
+                <span class="text-xs text-zinc-500" x-text="`İade edilecek: ${fmtG(deleteModal.job.filaments.reduce((a, f) => a + (f.deducted_g || 0), 0))}`"></span></span>
+            </label>
+          </div>
+          <div class="modal-foot">
+            <button class="btn-secondary ml-auto" @click="deleteModal.open = false">Vazgeç</button>
+            <button class="btn bg-red-500 text-white hover:bg-red-400" @click="deleteJob()">Sil</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Manuel baskı -->
+  <div x-show="manualModal.open" x-transition.opacity class="modal-backdrop" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) manualModal.open = false; $el._bd = false" @keydown.escape.window="manualModal.open = false">
+    <div class="modal max-w-2xl">
+      <template x-if="manualModal.data">
+        <form @submit.prevent="saveManual()">
+          <div class="modal-head"><h3>Manuel Baskı Ekle</h3><button type="button" class="icon-btn" @click="manualModal.open = false"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <div class="modal-body space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="field sm:col-span-2"><span>Proje Adı</span><input class="input" required x-model="manualModal.data.name" /></label>
+              <label class="field"><span>Durum</span><select class="input" x-model="manualModal.data.status"><option value="finished">Tamamlandı</option><option value="failed">İptal</option></select></label>
+              <label class="field"><span>Bitiş Tarihi</span><input type="datetime-local" class="input" x-model="manualModal.data.finished_at" /></label>
+              <label class="field"><span>Süre (dakika)</span><input type="number" min="0" class="input" x-model="manualModal.data.duration_min" /></label>
+              <label class="field" x-show="manualModal.data.status === 'failed'"><span>İlerleme (%)</span><input type="number" min="0" max="100" class="input" x-model="manualModal.data.progress" /></label>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2"><div class="text-sm font-semibold text-white">Kullanılan Filament</div>
+                <button type="button" class="btn-ghost text-xs" @click="manualModal.data.filaments.push({spool_id: null, used_g: 10})"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle</button></div>
+              <div class="space-y-2">
+                <template x-for="(f, i) in manualModal.data.filaments" :key="i">
+                  <div class="flex items-center gap-2">
+                    <select class="input flex-1" x-model.number="f.spool_id">
+                      <option value="">— Makara seçin —</option>
+                      <template x-for="sp in activeSpools()" :key="sp.id"><option :value="sp.id" x-text="`${sp.material} · ${sp.color_name || sp.color_hex} · ${sp.brand} (${fmtG(sp.remaining_g)})`"></option></template>
+                    </select>
+                    <input type="number" step="0.1" min="0" class="input !w-24 text-right" x-model="f.used_g" /><span class="text-xs text-zinc-500">g</span>
+                    <button type="button" class="icon-btn" @click="manualModal.data.filaments.splice(i, 1)"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <label class="field"><span>Notlar</span><textarea rows="2" class="input" x-model="manualModal.data.notes"></textarea></label>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-secondary ml-auto" @click="manualModal.open = false">Vazgeç</button>
+            <button type="submit" class="btn-primary">Ekle</button>
+          </div>
+        </form>
+      </template>
+    </div>
+  </div>
+
+  <!-- Onay -->
+  <div x-show="confirmModal.open" x-transition.opacity class="modal-backdrop !z-[70]" @mousedown="$el._bd = $event.target === $el" @click="if ($el._bd && $event.target === $el) confirmModal.open = false; $el._bd = false">
+    <div class="modal max-w-md">
+      <div class="modal-head"><h3 x-text="confirmModal.title"></h3></div>
+      <div class="modal-body"><p class="text-sm text-zinc-300" x-text="confirmModal.message"></p></div>
+      <div class="modal-foot">
+        <button class="btn-secondary ml-auto" @click="confirmModal.open = false">Vazgeç</button>
+        <button class="btn" :class="confirmModal.danger ? 'bg-red-500 text-white hover:bg-red-400' : 'bg-bambu text-white hover:bg-bambu-600'" @click="runConfirm()">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirimler -->
+  <div class="fixed right-4 z-[80] space-y-2 w-[calc(100%-2rem)] sm:w-96 transition-all" :class="tab === 'history' && selection.length ? 'bottom-28 sm:bottom-24' : 'bottom-4'">
+    <template x-for="t in toasts" :key="t.id">
+      <div x-transition class="toast" :class="{
+          'border-emerald-500/40': t.level === 'success', 'border-amber-400/40': t.level === 'warning',
+          'border-red-500/40': t.level === 'error', 'border-sky-500/30': t.level === 'info' }">
+        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" :class="{
+          'bg-emerald-400': t.level === 'success', 'bg-amber-400': t.level === 'warning',
+          'bg-red-500': t.level === 'error', 'bg-sky-400': t.level === 'info' }"></span>
+        <span class="text-sm text-zinc-100" x-text="t.message"></span>
+      </div>
+    </template>
+  </div>
+</body>
+</html>
