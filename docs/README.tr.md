@@ -65,6 +65,16 @@ Gerekenler: **Python 3.9+** ya da Docker.
 
 ### Windows
 
+**Kurulum sihirbazı (Python gerekmez):** [Releases](https://github.com/BugraSarac1/SpoolPulse/releases) sayfasından **`SpoolPulse-Setup.exe`** dosyasını indirip çalıştırın.
+
+- Yalnızca sizin kullanıcınıza kurulur (yönetici izni gerekmez). Türkçe veya İngilizce kurulum, Başlat Menüsü kısayolu ve isteğe bağlı masaüstü kısayolu içerir.
+- SpoolPulse arka planda çalışır; saatin yanındaki sistem tepsisinde ikonu görünür. Menüde **SpoolPulse'u Aç**, **Windows ile Başlat** ve **Çıkış** vardır.
+- Tarayıcıda **http://127.0.0.1:8000** açılır. SpoolPulse zaten çalışıyorsa yeniden açmak yalnızca sayfayı açar. 8000 portu başka bir programdaysa sıradaki boş port kullanılır.
+- Verileriniz `%LOCALAPPDATA%\SpoolPulse\data` klasöründe, günlükler `%LOCALAPPDATA%\SpoolPulse\logs` klasöründe durur. Kaldırıcı bu verileri silmeden önce sorar.
+- Kurulum dosyası kod imzalı değil; Windows SmartScreen ilk açılışta uyarabilir: *Ek bilgi → Yine de çalıştır*.
+
+**Kaynak koddan:**
+
 1. [python.org](https://www.python.org/downloads/) üzerinden Python 3 kurun, **"Add python.exe to PATH"** kutusunu işaretleyin.
 2. Depoyu indirin (yeşil **Code** → *Download ZIP*) ve açın.
 3. **`start.bat`** dosyasına çift tıklayın.
@@ -134,6 +144,17 @@ uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000
 source .venv/bin/activate
 pytest -q
 ```
+
+### Windows kurulum dosyasını derleme
+
+Windows'ta Python 3.9+ ve [Inno Setup 6](https://jrsoftware.org/isdl.php) ile:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\build-installer.ps1 -InstallDeps
+```
+
+Betik sırayla `logo.png` dosyasından `build\windows\SpoolPulse.ico` ikonunu, PyInstaller ile konsolsuz `dist\SpoolPulse\SpoolPulse.exe` dosyasını ve en son `dist\SpoolPulse-Setup.exe` kurulum dosyasını üretir.
+GitHub Actions'taki [Build Windows installer](../.github/workflows/build-windows.yml) iş akışı aynısını yapar. *Actions* sekmesinden elle çalıştırılabilir; kurulum dosyası workflow artifact olarak indirilir. `v*` etiketi gönderildiğinde (örn. `v1.2.0`) `SpoolPulse-Setup.exe` o etiketin GitHub Release sayfasına da eklenir.
 
 ## Simülasyon Modu (yazıcı bilgisi yokken)
 
@@ -277,12 +298,13 @@ app/
     seed.py               örnek veriler
   static/                 index.html, app.js, i18n.js, i18n/en.json, styles.css
 tests/                    pytest testleri
-data/                     SQLite veritabanı ve thumbnail'ler (otomatik oluşur)
+windows/                  Windows tepsi başlatıcısı (launcher.py), PyInstaller spec, Inno Setup kurulum betiği
+data/                     SQLite veritabanı ve thumbnail'ler (otomatik oluşur; Windows kurulumunda %LOCALAPPDATA%\SpoolPulse\data)
 ```
 
 ## Yedekleme
 
-Ayarlar → **SQLite Yedeği İndir** (tam veritabanı) veya **JSON Dışa Aktar**. Veritabanı dosyası: `data/bambu_tracker.db` (eski kurulumların verisi korunsun diye dosya adı değiştirilmedi).
+Ayarlar → **SQLite Yedeği İndir** (tam veritabanı) veya **JSON Dışa Aktar**. Veritabanı dosyası: `data/bambu_tracker.db`, Windows kurulumunda `%LOCALAPPDATA%\SpoolPulse\data\bambu_tracker.db` (eski kurulumların verisi korunsun diye dosya adı değiştirilmedi).
 JSON dışa aktarımında Access Code maskelenir.
 
 ## Sorun Giderme

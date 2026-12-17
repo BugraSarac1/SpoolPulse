@@ -20,7 +20,8 @@ router = APIRouter(prefix="/api", tags=["printer"])
 
 @router.get("/health")
 def health(ctx: AppContext = Depends(get_ctx)):
-    return {"ok": True, "mode": ctx.manager.mode, "connection": ctx.manager.connection}
+    # "app": the Windows tray launcher uses it to recognise a SpoolPulse server already on the port
+    return {"ok": True, "app": "SpoolPulse", "mode": ctx.manager.mode, "connection": ctx.manager.connection}
 
 
 @router.get("/status")

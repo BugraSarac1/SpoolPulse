@@ -1,0 +1,4 @@
+# Windows packaging only (SpoolPulse.exe + SpoolPulse-Setup.exe); not needed to run from source.
+# Install together with ../requirements.txt:  pip install -r requirements.txt -r windows/requirements-build.txt
+pyinstaller>=6.6
+pystray>=0.19.5

@@ -104,6 +104,16 @@ You need **Python 3.9 or newer**, or Docker.
 
 ### Windows
 
+**Installer (no Python needed):** download **`SpoolPulse-Setup.exe`** from the [Releases](https://github.com/BugraSarac1/SpoolPulse/releases) page and run it.
+
+- It installs for your user only (no administrator rights), in English or Turkish, with a Start menu shortcut and an optional desktop shortcut.
+- SpoolPulse runs in the background with an icon in the system tray (next to the clock). The menu has **Open SpoolPulse**, **Start with Windows** and **Quit**.
+- Your browser opens **http://127.0.0.1:8000**. If SpoolPulse is already running, starting it again just opens the page. If port 8000 is taken by another program, the next free port is used.
+- Your data lives in `%LOCALAPPDATA%\SpoolPulse\data` (logs in `%LOCALAPPDATA%\SpoolPulse\logs`). The uninstaller asks before deleting it.
+- The installer is not code-signed, so Windows SmartScreen may warn on first run: click *More info → Run anyway*.
+
+**From source:**
+
 1. Install Python 3 from [python.org](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"**.
 2. Download this repository (green **Code** button → *Download ZIP*) and unzip it.
 3. Double-click **`start.bat`**.
@@ -168,7 +178,8 @@ All settings are made in the web UI. Environment variables (or a `.env` file, se
 |---|---|---|
 | `HOST` | `127.0.0.1` (`0.0.0.0` in Docker) | Address the server listens on |
 | `PORT` | `8000` | HTTP port |
-| `BAMBU_DATA_DIR` | `./data` | SQLite database and preview images |
+| `BAMBU_DATA_DIR` | `./data` (Windows installer: `%LOCALAPPDATA%\SpoolPulse\data`) | SQLite database and preview images |
+| `SPOOLPULSE_HOME` | project folder (Windows installer: `%LOCALAPPDATA%\SpoolPulse`) | Folder for `.env`, `data/` and, with the installer, `logs/` |
 | `BAMBU_TIMEZONE` | system time zone | Time zone for the UI and monthly statistics |
 | `NO_BROWSER` | – | Set to `1` to not open a browser tab on start |
 | `BAMBU_PRINTER_IP`, `BAMBU_SERIAL`, `BAMBU_ACCESS_CODE` | – | Fallback printer credentials |
@@ -201,16 +212,28 @@ app/            FastAPI app (api/ routes, services/ printer logic, static/ UI)
 scripts/        maintenance scripts (brand assets from logo.png)
 tests/          pytest suite (no printer or network needed)
 macos/          optional macOS menu-bar app + LaunchAgent installer
+windows/        Windows tray launcher, PyInstaller spec and Inno Setup installer
 docs/           additional documentation
 run.py          cross-platform launcher used by start.sh / start.bat / Docker
 ```
+
+### Building the Windows installer
+
+On Windows, with Python 3.9+ and [Inno Setup 6](https://jrsoftware.org/isdl.php):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\build-installer.ps1 -InstallDeps
+```
+
+This makes `build\windows\SpoolPulse.ico` from `logo.png`, then `dist\SpoolPulse\SpoolPulse.exe` (PyInstaller, no console window), then `dist\SpoolPulse-Setup.exe`.
+The [Build Windows installer](.github/workflows/build-windows.yml) GitHub Actions workflow does the same. You can run it by hand from the *Actions* tab and download the installer as a workflow artifact. Pushing a `v*` tag (e.g. `v1.2.0`) also attaches `SpoolPulse-Setup.exe` to that GitHub Release.
 
 Translations live in [`app/static/i18n/en.json`](app/static/i18n/en.json). The Turkish UI text is the key, and the English text is the value. Pull requests for more languages are welcome.
 
 ## Backups
 
 Use *Settings → Download SQLite Backup* (full database) or *Export JSON*. The Access Code and cloud token are masked in the JSON export.
-The database file itself is `data/bambu_tracker.db`. The file name is kept from the project's earlier name, so existing installs keep their data.
+The database file itself is `data/bambu_tracker.db` (Windows installer: `%LOCALAPPDATA%\SpoolPulse\data\bambu_tracker.db`). The file name is kept from the project's earlier name, so existing installs keep their data.
 
 ## Branding
 
